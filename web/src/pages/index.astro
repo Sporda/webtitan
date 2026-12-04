@@ -9,8 +9,9 @@ import { PHONE, PHONE_SHORT, EMAIL, LINKEDIN, GITHUB, VOLNA_KAPACITA } from "../
 import RefCase from "../components/RefCase.astro";
 import RefThumb from "../components/RefThumb.astro";
 import OthersCard from "../components/OthersCard.astro";
-import DemoTeaser from "../components/DemoTeaser.astro";
-import { ZADAVATELE } from "../data/reference";
+import Ukazky from "../components/Ukazky.astro";
+import { ZADAVATELE, reference } from "../data/reference";
+import { DEMA, NAVRHY, demaOnline } from "../data/ukazky";
 import Base from "../layouts/Base.astro";
 import Sprite from "../components/Sprite.astro";
 import Nav from "../components/Nav.astro";
@@ -28,6 +29,17 @@ import { graph, faqLd } from "../lib/ld";
 const KLIENTI = ["Fitness Ural", "GP Rooms", "Hostel Loket", "Penzion Loket", "Skripta Prokop", "Markop Okna", "Rybar Transport", "Geowestmaster", "GP Tents", "Sunpoint", "2MSKV", "Recysmach", "Sokolov Ubytování"];
 const faq = otazky(["jak-probiha-15min-hovor", "kde-pusobite-muzeme-potkat", "kolik-bude-stat", "delate-mobilni-aplikace", "nemam-presne-zadani-vadi", "jak-dlouho-trva", "komu-patri-aplikace-web", "umite-prevzit-data-excelu", "budu-si-moci-web", "napojite-ucetnictvi-platby-nebo", "postarate-hosting-provoz", "co-stane-po-odeslani"]);
 const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#faq", ...faqLd(faq) });
+
+/** Mozaika v úvodu: 4 nejnovější dema, u přepínače „web / e-shop“ weby a e-shopy (obrázek a popis z data/reference.ts). */
+const heroDema = demaOnline().slice(0, 4);
+const heroWeby = [
+  { id: "vb-porcelan", stitek: "E-shop s&nbsp;porcelánem", url: "https://vb-porcelan.webtitan.cz/" },
+  { id: "fitness-ural", stitek: "Web fitness centra", url: "https://www.fitnessural.cz/" },
+  { id: "dev-duck", stitek: "Web vlastní značky", url: "https://devduck.webtitan.cz/" },
+  { id: "bmp-konfigurator", stitek: "3D konfigurátor", url: "https://konfigurator-bmp.webtitan.cz/" },
+].map((w) => { const r = reference(w.id); return { ...w, obrazek: r.obrazek, alt: r.karta?.alt ?? "" }; });
+const demoUrl = (id: string) => DEMA.find((d) => d.id === id && d.online)?.url;
+const tag = (html: string) => html.replaceAll("&nbsp;", " ");
 ---
 <Base
   kind="home"
@@ -102,21 +114,24 @@ const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#f
           </div>
         </div>
 
-        <div class="card callc gb" aria-labelledby="callc-t">
-          <div class="callc-head">
-            <span class="callc-ic"><svg><use href="#i-phone"/></svg></span>
-            <div><b id="callc-t">Domluvte si 15min hovor</b><span>Zdarma a&nbsp;nezávazně. Vyberte den, čas doladíme.</span></div>
+        <div class="card works">
+          <div class="works-head">
+            <b data-only="app">Proklikejte si, co stavím</b>
+            <b data-only="web" hidden>Weby, které jsem postavil</b>
+            <span data-only="app">živá dema, bez registrace</span>
           </div>
-          <div class="hdays" id="hero-days" role="group" aria-label="Nejbližší volné dny pro hovor">
-            <!-- vyplní JS: nejbližší 3 pracovní dny -->
-            <a href="#kontakt" class="hday more" data-open="call" data-cta="hero_days_more"><b>Vybrat termín</b><small>další dny →</small></a>
-          </div>
-          <ol class="callc-steps">
-            <li><span>1</span>Vyberete den a&nbsp;čas</li>
-            <li><span>2</span>Termín potvrdím e-mailem</li>
-            <li><span>3</span>15 minut – řeknu, jestli a&nbsp;jak to jde</li>
-          </ol>
-          <p class="callc-foot"><span><svg><use href="#i-check"/></svg>Zdarma, nic nepodepisujete</span><span>Raději píšete? <a href="#kontakt" data-open="form" data-cta="hero_card_form">Poslat poptávku</a></span></p>
+          <ul class="works-grid" data-only="app">
+            {heroDema.map((d) => (
+              <li><a href={d.url} target="_blank" rel="noopener" data-cta={`hero_work_${d.id}`} aria-label={`${tag(d.obor)} – otevřít demo (nové okno)`}><img src={`/assets/ukazky/${d.obrazek}-800.webp`} alt="" width="800" height="500" decoding="async" fetchpriority="low"><span set:html={d.obor} /></a></li>
+            ))}
+          </ul>
+          <ul class="works-grid" data-only="web" hidden>
+            {heroWeby.map((w) => (
+              <li><a href={w.url} target="_blank" rel="noopener" data-cta={`hero_web_${w.id}`} aria-label={`${tag(w.stitek)} – otevřít (nové okno)`}><img src={`/assets/projects/${w.obrazek}`} alt="" width="800" height="400" loading="lazy" decoding="async"><span set:html={w.stitek} /></a></li>
+            ))}
+          </ul>
+          <a href="#ukazky" class="link-cta" data-only="app" data-cta="hero_works_all">Všechny ukázky a&nbsp;návrhy vzhledu <span class="arr" aria-hidden="true">↓</span></a>
+          <a href="#reference" class="link-cta" data-only="web" hidden data-cta="hero_webs_all">Všechny reference <span class="arr" aria-hidden="true">↓</span></a>
         </div>
 
         <div class="card stat lift">
@@ -147,6 +162,58 @@ const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#f
           <span class="clients-pro">Část zakázek vznikla pro <a href={ZADAVATELE.vujo.url} target="_blank" rel="noopener">{ZADAVATELE.vujo.nazev}</a></span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= UKÁZKY: klikací dema (data/ukazky.ts) ================= -->
+  <section class="sec" id="ukazky">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker gt">Ukázky</span><h2>Systémy, které si můžete proklikat</h2></div>
+        <p>Každé demo běží naostro s&nbsp;vymyšlenými daty. Bez registrace – klikejte na všechno, nic nerozbijete.</p>
+      </div>
+      <Ukazky track="ukazky" />
+    </div>
+  </section>
+
+  <!-- ================= NÁVRHY VZHLEDU (data/ukazky.ts, NAVRHY) ================= -->
+  <section class="sec" id="navrhy">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker gt">Návrhy vzhledu</span><h2>Než začnu programovat, dostanete tři návrhy</h2></div>
+        <p>Každý návrh je jiný styl, ne jen jiná barva. Vyberete ten, který sedí vaší firmě, a&nbsp;podle něj postavím celý systém.</p>
+      </div>
+      <div class="nv">
+        {NAVRHY.map((s) => {
+          const vse = s.navrhy.every((n) => n.vybrany);
+          const url = demoUrl(s.demo);
+          return (
+            <div class="card nv-set">
+              <div class="nv-head">
+                <h3>{s.projekt}</h3>
+                <p set:html={s.obor} />
+                <span class="nv-pick">{vse ? "Vybrané všechny tři" : `Vybraný návrh ${s.navrhy.find((n) => n.vybrany)?.pismeno}`}</span>
+                {url && <a class="link-cta" href={url} target="_blank" rel="noopener" data-cta={`navrhy_${s.demo}`}>Hotový systém <span class="arr" aria-hidden="true">↗</span></a>}
+              </div>
+              <ul class="nv-list">
+                {s.navrhy.map((n) => {
+                  const nazev = `${s.projekt} – návrh ${n.pismeno} · ${tag(n.nazev)}`;
+                  return (
+                    <li><a class={n.vybrany ? "nv-item is-pick" : "nv-item"} href={`/assets/ukazky/${n.obrazek}-1600.webp`} data-zoom data-cap={nazev + (n.vybrany ? " (vybraný)" : "")} data-cta={`navrh_${n.obrazek}`} aria-label={`${nazev}${n.vybrany ? ", vybraný" : ""} – zvětšit`}>
+                      <img src={`/assets/ukazky/${n.obrazek}-640.webp`} alt="" width="640" height="400" loading="lazy" decoding="async">
+                      <span class="nv-l">{n.vybrany && <svg aria-hidden="true"><use href="#i-check"/></svg>}<b>{n.pismeno}</b><Fragment set:html={n.nazev} /></span>
+                    </a></li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      <dialog class="zoom" id="zoom" aria-labelledby="zoom-cap">
+        <div class="zoom-bar"><span id="zoom-cap"></span><form method="dialog"><button class="zoom-x" aria-label="Zavřít náhled">×</button></form></div>
+        <img id="zoom-img" src="data:," alt="" width="1600" height="1000">
+      </dialog>
     </div>
   </section>
 
@@ -235,7 +302,6 @@ const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#f
           </ul>
         </div>
       </div>
-      <DemoTeaser track="reseni" reveal />
     </div>
   </section>
 
@@ -394,7 +460,6 @@ const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#f
         <p class="seg-hint" aria-live="polite">Zvýrazňuji ukázky pro: <b id="seg-hint-label">aplikace a&nbsp;systémy</b></p>
       </div>
       <div class="cases">
-        <RefCase id="penzion-erp" home />
         <RefCase id="dev-c-r-m" home />
         <RefCase id="fitness-ural" home />
         <RefCase id="bmp-konfigurator" home />

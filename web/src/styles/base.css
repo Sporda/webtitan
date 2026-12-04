@@ -124,11 +124,38 @@
   .ref-pro a, .others p a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
   .ref-pro a:hover, .others p a:hover { color: var(--text); text-decoration-color: currentColor; }
   .case .tech.ref-pro { margin-top: 4px; }
-  /* Upoutávka na klikací demo (components/DemoTeaser.astro) – stejné rozvržení jako karta reference, výraznější rámeček. */
-  .demo-teaser { margin-top: var(--gap); display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(22px, 4vw, 52px); align-items: center; padding: clamp(18px, 2.8vw, 32px); }
-  .demo-teaser h3 { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.1vw, 26px); letter-spacing: -.04em; line-height: 1.2; margin-bottom: 10px; }
-  .demo-teaser p { color: var(--muted); }
-  .demo-teaser-cta { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-  .demo-teaser-cta span { font-size: 14px; font-weight: 600; }
-  @media (max-width: 860px) { .demo-teaser { grid-template-columns: 1fr; } }
+  /* Ukázky – velké karty klikacích dem (components/Ukazky.astro, data/ukazky.ts). Snímek je celá obrazovka dema (16:10),
+     při najetí myší se karta zvedne o 2 px a snímek se ve svém rámu lehce přiblíží. */
+  .show-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+  .show { display: flex; flex-direction: column; padding: clamp(12px, 1.4vw, 18px); transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; }
+  .show:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .show-shot { display: block; }
+  .show-shot .browser { display: block; box-shadow: none; }
+  .show-shot .browser-bar span { display: block; }
+  .show-img { display: block; overflow: hidden; background: #10241d; }
+  .show .show-img img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .show:hover .show-img img { transform: scale(1.025); }
+  .show-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 8px 6px; }
+  .show-body .case-tag { margin-bottom: 0; }
+  .show-body h3 { font-family: var(--display); font-weight: 700; font-size: clamp(19px, 1.7vw, 23px); letter-spacing: -.035em; line-height: 1.2; }
+  .show-body h3 a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .3s; }
+  .show-body h3 a:hover { background-size: 100% 2px; }
+  .show-body p { color: var(--muted); font-size: 15.5px; }
+  .show-cta { margin-top: auto; }
+  .show-cta .arr { transition: transform .2s; }
+  .show-cta:hover .arr { transform: translate(2px, -2px); }
+  /* lichý počet: první karta přes celou šířku, snímek vlevo */
+  .show-odd .show:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); align-items: center; }
+  .show-odd .show:first-child .show-body { padding: 8px 12px 8px 0; }
+  .show-looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 2px 0 4px; }
+  .show-looks a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #fff; transition: transform .2s, border-color .2s; }
+  .show-looks a:hover { transform: translateY(-2px); border-color: var(--navy); }
+  .show-looks img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .show-looks span { display: block; padding: 6px 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .show-looks b { color: var(--text); }
+  @media (max-width: 860px) {
+    .show-grid, .show-odd .show:first-child { grid-template-columns: 1fr; }
+    .show-odd .show:first-child .show-body { padding: 20px 8px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .show, .show-img img, .show-looks a { transition: none; } .show:hover, .show-looks a:hover { transform: none; } .show:hover .show-img img { transform: none; } }
   .thumb .ref-pro { padding: 0 16px 14px; margin-top: -6px; font-size: 12.5px; font-weight: 600; color: var(--dim); }

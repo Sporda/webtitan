@@ -3,6 +3,7 @@ import ServiceSum from "../../components/ServiceSum.astro";
 import HeroMicro from "../../components/HeroMicro.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import CtaPair from "../../components/CtaPair.astro";
+import Ukazky from "../../components/Ukazky.astro";
 import { castka, castkaText, sluzba } from "../../data/sluzby";
 import Sub from "../../layouts/Sub.astro";
 import Faq from "../../components/Faq.astro";
@@ -67,6 +68,13 @@ const jsonLd = graph(
     <div class="wrap">
       <div class="head"><div><span class="kicker">Co dostanete</span><h2>Co za vás pohlídám</h2></div><p>Od routeru přes počítače a&nbsp;zálohy až po web – všechno na jednom místě.</p></div>
       <div class="get"><div class="card get-item"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Síť a&nbsp;Wi-Fi</h3><p>Návrh, nastavení a&nbsp;dohled. Oddělená síť pro hosty a&nbsp;pro provoz, pokrytí celé budovy a&nbsp;bezpečný přístup z&nbsp;domu (VPN).</p></div></div><div class="card get-item"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Počítače a&nbsp;účty</h3><p>Aktualizace, antivir, Microsoft 365 nebo Google Workspace. Nový zaměstnanec má účet hned, odcházející ztratí přístup ještě ten den.</p></div></div><div class="card get-item"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Zálohy, které jdou obnovit</h3><p>Pravidlo 3-2-1: tři kopie, dvě různá úložiště, jedna mimo firmu. Obnovu pravidelně zkouším – záloha, kterou nikdo nezkusil, není záloha.</p></div></div><div class="card get-item"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Dohled a&nbsp;měsíční přehled</h3><p>Hlídám dostupnost, disky, aktualizace a&nbsp;zálohy. Jednou za měsíc dostanete krátký přehled, co se dělo a&nbsp;co doporučuji.</p></div></div><div class="card get-item"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Dokumentace a&nbsp;hesla vám</h3><p>Popis sítě, seznam zařízení a&nbsp;přístupy máte u&nbsp;sebe. Nejste na mně závislí.</p></div></div><div class="card get-item"><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Web, server i&nbsp;aplikace</h3><p>Kromě sítě se postarám i&nbsp;o&nbsp;web, e-shop, server nebo aplikaci. Jeden člověk na celé IT – nemusíte koordinovat tři dodavatele.</p></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="ukazka">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker">Ukázka</span><h2>Systém pro správu IT ve škole</h2></div><p>Postavil jsem ho pro správu IT v&nbsp;základní škole. Demo běží s&nbsp;vymyšlenými daty – proklikejte si dohled nad sítí, zálohy i&nbsp;požadavky.</p></div>
+      <Ukazky track="it" ids={["itsprava"]} />
     </div>
   </section>
 

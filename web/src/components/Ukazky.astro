@@ -1,0 +1,35 @@
+---
+// Velké karty klikacích dem (data/ukazky.ts): snímek v okně prohlížeče, obor, název, co umí a odkaz na demo.
+// Úvodní stránka (sekce „Ukázky“), Vývoj aplikací a Správa IT. ids = jen vybraná dema (jinak všechna, která běží).
+// Sudý počet karet → mřížka po dvou, lichý → první karta přes celou šířku. track = předpona pro data-cta (měření kliků).
+import { demaOnline } from "../data/ukazky";
+interface Props { track: string; ids?: string[] }
+const { track, ids } = Astro.props;
+const dema = demaOnline(ids);
+const img = (o: string, w: number) => `/assets/ukazky/${o}-${w}.webp`;
+---
+<div class={dema.length % 2 ? "show-grid show-odd" : "show-grid"}>
+  {dema.map((d) => (
+    <article class="card show">
+      <a class="show-shot" href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}_shot`} tabindex="-1" aria-hidden="true">
+        <span class="browser">
+          <span class="browser-bar"><i></i><i></i><i></i><span>{d.domena}</span></span>
+          <span class="show-img"><img src={img(d.obrazek, 800)} srcset={`${img(d.obrazek, 800)} 800w, ${img(d.obrazek, 1600)} 1600w`} sizes="(max-width: 860px) 92vw, (max-width: 1240px) 50vw, 620px" alt={d.alt} width="1600" height="1000" loading="lazy" decoding="async"></span>
+        </span>
+      </a>
+      <div class="show-body">
+        <span class="case-tag" set:html={d.obor} />
+        <h3><a href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}_title`} set:html={d.titulek} /></h3>
+        <p set:html={d.text} />
+        {d.vzhledy && (
+          <ul class="show-looks" aria-label="Vzhledy">
+            {d.vzhledy.map((v) => (
+              <li><a href={v.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}_${v.pismeno.toLowerCase()}`}><img src={img(v.obrazek, 800)} alt="" width="800" height="500" loading="lazy" decoding="async"><span><b>{v.pismeno}</b> <Fragment set:html={v.nazev} /></span></a></li>
+            ))}
+          </ul>
+        )}
+        <a class="btn btn-line show-cta" href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}`}>Vyzkoušet demo <span class="arr" aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+  ))}
+</div>

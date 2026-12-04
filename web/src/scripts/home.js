@@ -277,21 +277,6 @@
       l.innerHTML = '<input type="radio" name="bk_day" value="' + x.iso + '"><span><b>' + x.short + '</b><small>' + x.date + '</small></span>';
       daysBox.appendChild(l);
     });
-    // hero card: first 3 days
-    const heroDays = $("#hero-days");
-    const more = $(".hday.more", heroDays);
-    days.slice(0, 3).forEach(x => {
-      const a = document.createElement("a");
-      a.href = "#kontakt";
-      a.className = "hday";
-      a.dataset.open = "call";
-      a.dataset.day = x.iso;
-      a.dataset.cta = "hero_day";
-      a.setAttribute("aria-label", x.short + " " + x.date + " – domluvit hovor (" + x.long + ")");
-      a.innerHTML = "<b>" + x.short + "</b> <small>" + x.date + "</small>";
-      heroDays.insertBefore(a, more);
-    });
-
     const dayObj = iso => days.find(x => x.iso === iso);
     const radio = n => form.querySelector('input[name="' + n + '"]:checked')?.value || "";
     const val = id => (document.getElementById(id)?.value || "").trim();
@@ -634,6 +619,27 @@
     if (dlg.open && el.closest("#exit-dlg")) dlg.close();
     openContact(el.dataset.open, { day: el.dataset.day, type: el.dataset.type, loc: el.dataset.cta, fromSeg: !el.dataset.type });
   });
+
+  // ---------- návrhy vzhledu: větší náhled v okně ----------
+  // Odkaz vede na velký obrázek, takže bez skriptu (nebo s Ctrl/Cmd) se otevře normálně.
+  (function () {
+    const dlg = $("#zoom");
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    const img = $("#zoom-img");
+    const cap = $("#zoom-cap");
+    document.addEventListener("click", e => {
+      const a = e.target.closest("[data-zoom]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      img.src = a.href;
+      img.alt = a.dataset.cap;
+      cap.textContent = a.dataset.cap;
+      dlg.showModal();
+      track("design_zoom", { design: a.dataset.cap });
+    });
+    // klik vedle obrázku (na ztmavené pozadí) okno zavře
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  })();
 
   // ---------- ROI calculator ----------
   (function () {

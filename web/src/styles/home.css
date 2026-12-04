@@ -233,39 +233,18 @@
   .icon-btn:hover { border-color: var(--violet); background: var(--violet-bg); }
   .icon-btn svg { width: 18px; height: 18px; fill: var(--text); }
 
-  /* hero call card */
-  .callc { grid-column: span 5; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
-  .callc-head { display: flex; gap: 14px; align-items: flex-start; }
-  .callc-ic { width: 44px; height: 44px; border-radius: 13px; background: var(--orange); box-shadow: var(--glow); display: grid; place-items: center; flex: none; }
-  .callc-ic svg { width: 21px; height: 21px; stroke: var(--on-loud); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .callc-head b { display: block; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.035em; line-height: 1.2; }
-  .callc-head span { display: block; color: var(--muted); font-size: 14px; font-weight: 600; margin-top: 3px; }
-  .hdays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .hday {
-    min-height: 62px;
-    border-radius: 14px;
-    border: 1px solid var(--line-2);
-    background: #fff;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.25;
-    transition: border-color .2s, box-shadow .2s, transform .2s;
-  }
-  .hday b { font-weight: 800; font-size: 15px; }
-  .hday small { font-size: 12.5px; color: var(--muted); font-weight: 700; }
-  .hday:hover { border-color: var(--navy); transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(31, 61, 52, .45); }
-  .hday.more { background: var(--violet-bg); border-color: transparent; color: var(--violet); }
-  .hday.more b { font-size: 13.5px; }
-  .callc-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .callc-steps li { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.35; }
-  .callc-steps span { width: 24px; height: 24px; border-radius: 8px; background: var(--grad-soft); color: var(--violet); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 12px; }
-  .callc-foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 700; color: var(--muted); }
-  .callc-foot a { color: var(--violet); font-weight: 800; }
-  .callc-foot span { display: inline-flex; align-items: center; gap: 6px; }
-  .callc-foot svg { width: 15px; height: 15px; stroke: var(--ok); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  /* hero: mozaika klikacích dem (data/ukazky.ts) – u přepínače „web / e-shop“ weby a e-shopy */
+  .works { grid-column: span 5; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .works-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; }
+  .works-head b { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -.035em; line-height: 1.2; }
+  .works-head span { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .works-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .works-grid a { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #10241d; box-shadow: 0 0 0 1px rgba(31, 61, 52, .14), var(--shadow); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+  .works-grid a:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(31, 61, 52, .2), var(--shadow-lg); }
+  .works-grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .works-grid a:hover img { transform: scale(1.03); }
+  .works-grid span { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px; background: rgba(250, 246, 239, .95); color: var(--text); font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .35); }
+  .works .link-cta { margin-top: auto; min-height: 36px; }
 
   .stat { grid-column: span 3; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 140px; }
   .stat-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -889,6 +868,40 @@
     details[open]::details-content { height: auto; }
   }
 
+  /* ---------- návrhy vzhledu (data/ukazky.ts, NAVRHY) ---------- */
+  .nv { display: flex; flex-direction: column; gap: var(--gap); }
+  .nv-set { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px 24px; align-items: center; padding: clamp(14px, 1.6vw, 20px) clamp(14px, 1.6vw, 20px) clamp(14px, 1.6vw, 20px) clamp(18px, 2.2vw, 28px); }
+  .nv-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .nv-head h3 { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.035em; line-height: 1.15; }
+  .nv-head p { color: var(--muted); font-size: 15px; font-weight: 600; }
+  .nv-pick { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 5px 11px; border-radius: 8px; background: var(--peach); color: var(--orange-ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .nv-head .link-cta { min-height: 40px; }
+  .nv-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .nv-item { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #10241d; box-shadow: 0 0 0 1px rgba(31, 61, 52, .14), var(--shadow); cursor: zoom-in; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+  .nv-item:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(31, 61, 52, .2), var(--shadow-lg); }
+  .nv-item img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .nv-item:hover img { transform: scale(1.03); }
+  .nv-item.is-pick { box-shadow: 0 0 0 3px var(--orange), var(--shadow); }
+  .nv-item.is-pick:hover { box-shadow: 0 0 0 3px var(--orange), var(--shadow-lg); }
+  .nv-l { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px; background: rgba(250, 246, 239, .95); color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .35); }
+  .nv-l b { font-family: var(--display); font-weight: 700; }
+  .nv-l svg { width: 13px; height: 13px; flex: none; stroke: var(--orange-lg); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  /* větší náhled návrhu v okně (home.js); bez skriptu odkaz otevře obrázek */
+  .zoom { margin: auto; padding: 0; border: none; border-radius: 18px; background: #10241d; color: #fff; width: min(1200px, 94vw, calc((100vh - 120px) * 1.6)); max-width: none; box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .6); overflow: hidden; }
+  .zoom::backdrop { background: rgba(16, 36, 29, .74); }
+  .zoom-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; font-weight: 700; font-size: 15px; }
+  .zoom-x { width: 44px; height: 44px; flex: none; border-radius: 50%; border: none; background: rgba(255, 255, 255, .12); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; transition: background .2s; }
+  .zoom-x:hover { background: rgba(255, 255, 255, .22); }
+  .zoom img { width: 100%; height: auto; aspect-ratio: 16 / 10; background: #0b1814; }
+  @media (max-width: 860px) {
+    .nv-set { grid-template-columns: 1fr; }
+    .nv-head { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    /* na úzkém displeji jdou návrhy jedné sady vedle sebe k posunutí prstem */
+    .nv-list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+    .nv-list::-webkit-scrollbar { display: none; }
+    .nv-list li { scroll-snap-align: start; }
+  }
+
   /* ---------- responsive ---------- */
   @media (max-width: 1180px) {
     .brand small { display: none; }
@@ -897,7 +910,7 @@
   @media (max-width: 1080px) {
     .intro { grid-column: span 12; grid-row: auto; }
     .photo { grid-column: span 5; min-height: 340px; }
-    .callc { grid-column: span 7; }
+    .works { grid-column: span 7; }
     .stat { grid-column: span 6; }
     .svc-main, .svc-wide { grid-column: span 12; grid-row: auto; }
     .svc-small { grid-column: span 6; }
@@ -954,7 +967,7 @@
     footer { padding-bottom: 80px; }
   }
   @media (max-width: 700px) {
-    .photo, .callc { grid-column: span 12; }
+    .photo, .works { grid-column: span 12; }
     .photo { min-height: 360px; }
     .fit { grid-template-columns: 1fr; }
   }
@@ -972,7 +985,7 @@
     .dual .btn, .intro .dual .btn { width: 100%; }
     .photo img { left: 66%; }
     .pnote { width: 52%; font-size: 13px; }
-    .callc { padding: 18px; }
+    .works { padding: 16px; }
     .stat { grid-column: span 6; min-height: 0; padding: 18px; }
     .stat b { font-size: 34px; }
     .stat .ic { display: none; }
@@ -1013,7 +1026,6 @@
   @media (max-width: 374px) {
     .mc-tel { display: none; }
     .mobile-cta .btn { width: 100%; }
-    .hdays { grid-template-columns: repeat(2, 1fr); min-height: 132px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
