@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>WebTitan – loga a ikony</title>
+<script>document.documentElement.dataset.v = new URLSearchParams(location.search).get("v") || "rect";</script>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="spolecne.css">
+<style>
+  body { display: grid; place-items: center; }
+  .varianta { display: none; }
+
+  /* Obdélníkové logo 200×100 – bílý podklad (Firmy.cz může průhlednost převést na černou). */
+  [data-v="rect"] body { background: #fff; color: var(--zelena); }
+  [data-v="rect"] .v-rect { display: flex; }
+
+  /* Čtvercové logo – tmavě zelený podklad jako webtitan-ikona-720-tmava.png, helma + nápis. */
+  [data-v="square"] body { background: radial-gradient(circle at 50% 32%, var(--zelena-2) 0%, var(--zelena) 64%); color: var(--krem); }
+  [data-v="square"] .v-square { display: flex; }
+  .v-square { flex-direction: column; align-items: center; font-family: var(--display); font-weight: 700; letter-spacing: -.01em; line-height: 1; }
+  .v-square .helma { height: 232px; }
+  .v-square .napis { margin-top: 34px; font-size: 52px; }
+
+  /* Ikony pro Mapy.com – průhledné, zelená helma s bílým lemem („samolepka“), aby byla vidět i na tmavé mapě. */
+  [data-v^="icon"] body { background: transparent; color: var(--zelena); }
+  [data-v^="icon"] .v-icon { display: flex; }
+  .v-icon { filter: url(#lem); }
+  .v-icon .helma { height: var(--h); }
+</style>
+</head>
+<body>
+  <div class="varianta v-rect lockup"><span class="helma"></span><span>WebTitan</span></div>
+  <div class="varianta v-square"><span class="helma"></span><span class="napis">WebTitan</span></div>
+  <div class="varianta v-icon"><span class="helma"></span></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Lem: uzavření tvaru (zaplní T a prasklinu) + rozšíření o šířku lemu, bíle pod helmu. -->
+    <filter id="lem" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="60" result="roztazeno"/>
+      <feMorphology in="roztazeno" operator="erode" radius="46" result="tvar"/>
+      <feFlood flood-color="#ffffff"/>
+      <feComposite in2="tvar" operator="in" result="bila"/>
+      <feMerge><feMergeNode in="bila"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </svg>
+
+<script>
+  const v = document.documentElement.dataset.v;
+  // Ikona se kreslí na plátno 512×512 a zmenší na 72×72 (lem 14 → 2 px). 16×16 je ručně po pixelech v render.mjs.
+  const IKONY = { icon: { h: 470, lem: 14, uzavreni: 46 } };
+  if (IKONY[v]) {
+    const k = IKONY[v];
+    document.querySelector('.v-icon').style.setProperty('--h', `${k.h}px`);
+    const [d, e] = document.querySelectorAll('#lem feMorphology');
+    d.setAttribute('radius', k.uzavreni + k.lem);
+    e.setAttribute('radius', k.uzavreni);
+  }
+
+  window.pripraveno = document.fonts.load('700 40px Unbounded', 'WebTitan').then(() => document.fonts.ready).then(() => {
+    // Obdélník: logo roztáhnout na šířku 200 − 2 × 15 px.
+    if (v === 'rect') {
+      const el = document.querySelector('.v-rect');
+      el.style.fontSize = '20px';
+      el.style.fontSize = `${20 * (innerWidth - 30) / el.getBoundingClientRect().width}px`;
+    }
+    const r = document.querySelector(`.v-${v.startsWith('icon') ? 'icon' : v}`).getBoundingClientRect();
+    return {
+      fonty: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`),
+      obsah: { x: r.x, y: r.y, w: r.width, h: r.height },
+    };
+  });
+</script>
+</body>
+</html>

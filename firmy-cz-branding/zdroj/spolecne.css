@@ -1,0 +1,39 @@
+/* Společné pro šablony brandingu Firmy.cz. Barvy a písma jsou převzaté z webu (web/src/styles/home.css). */
+:root {
+  --zelena: #1f3d34;
+  --zelena-2: #2d5447;
+  --zelena-tmava: #142b24;
+  --text: #1b342c;
+  --krem: #f4ede1;
+  --bezova: #ece3d4;
+  --oranzova: #ff6b3d;
+  --display: "Unbounded", sans-serif;
+  --sans: "Manrope", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+/* Helma = maska z helma.png (ořezaná z materialy/navrhy-designu/assets/logo.png), barví ji currentColor. */
+.helma {
+  display: block;
+  flex: none;
+  aspect-ratio: 354 / 459;
+  background: currentColor;
+  -webkit-mask: url(helma.png) center / contain no-repeat;
+  mask: url(helma.png) center / contain no-repeat;
+}
+
+/* Logo vedle sebe: helma + nápis jako v materialy/branding/webtitan-logo-1200x600.png */
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: .58em;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lockup .helma { height: 1.5em; }

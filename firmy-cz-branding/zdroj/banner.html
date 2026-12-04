@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>WebTitan – branding Firmy.cz</title>
+<script>document.documentElement.dataset.v = new URLSearchParams(location.search).get("v") || "l";</script>
+<link rel="stylesheet" href="spolecne.css">
+<!--
+  Pravidla Firmy.cz pro branding (napoveda.firmy.cz/…/pravidla-pro-branding/): ŽÁDNÉ logo ani jeho část, ŽÁDNÝ text,
+  CTA, slevy, QR kód ani grafika shodná s úvodní fotkou / galerií. Proto čistě abstraktní motiv v barvách značky:
+  zelený přechod, rastr teček a „tok dat“ z tenkých linek. Žádná helma, blesk ani T.
+  Vpravo dole banner na Firmy.cz překrývá logo profilu a ve výsledcích Seznamu se zobrazuje oříznutý na úzký pruh –
+  motiv proto nemá žádné důležité místo, funguje v jakémkoli výřezu.
+-->
+<style>
+  /* 1u = 1 px při 1920×400 */
+  .banner {
+    --u: 1px;
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(45% 110% at 38% 55%, rgba(45, 84, 71, .75), transparent 70%),
+      radial-gradient(30% 90% at 0% 0%, rgba(45, 84, 71, .45), transparent 70%),
+      linear-gradient(110deg, var(--zelena-tmava) 0%, var(--zelena) 45%, #183229 100%);
+  }
+  [data-v="xl"] .banner { --u: 1.5px; }
+  [data-v="m"] .banner { --u: .6px; }
+  [data-v="s"] .banner { --u: .55px; }
+
+  .tecky {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(244, 237, 225, .2) calc(var(--u) * 1.5), transparent calc(var(--u) * 2.1));
+    background-size: calc(var(--u) * 30) calc(var(--u) * 30);
+    background-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .35) 30%, rgba(0, 0, 0, .2) 55%, rgba(0, 0, 0, .55) 80%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .35) 30%, rgba(0, 0, 0, .2) 55%, rgba(0, 0, 0, .55) 80%, #000 100%);
+  }
+
+  .tok { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tok path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .tok .linka { stroke: var(--krem); stroke-width: calc(var(--u) * 1.3); }
+  .tok .akcent { stroke: var(--oranzova); stroke-width: calc(var(--u) * 2.4); filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 107, 61, .8)); }
+  /* Ztmavení vpravo dole, kde je na Firmy.cz logo profilu. */
+  .roh { position: absolute; inset: 0; background: radial-gradient(22% 60% at 100% 100%, rgba(20, 43, 36, .55), transparent 75%); }
+</style>
+</head>
+<body>
+  <div class="banner" data-obsah>
+    <div class="tecky"></div>
+    <svg class="tok" viewBox="0 0 1920 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="roh"></div>
+  </div>
+<script>
+  // Svazek linek, které se vlní, rozbíhají a zase sbíhají (generováno, ať je výsledek pokaždé stejný).
+  const svg = document.querySelector('.tok');
+  const NS = 'http://www.w3.org/2000/svg';
+  const N = 15;
+  const STRED = Math.floor(N / 2);
+  const y = (x, t) => {
+    const s = t - 0.5;                                        // −0,5 … 0,5 napříč svazkem
+    const rozevreni = 70 + 95 * Math.sin(x / 1920 * Math.PI * 1.6 + 0.9) ** 2;
+    return 205
+      + 62 * Math.sin(x / 1920 * Math.PI * 2.2 + 0.4)
+      + 22 * Math.sin(x / 1920 * Math.PI * 5.1 + 1.7 + s * 1.4)
+      + s * rozevreni;
+  };
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    let d = '';
+    for (let x = -40; x <= 1960; x += 8) d += `${d ? 'L' : 'M'}${x},${y(x, t).toFixed(2)}`;
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    if (i === STRED + 2) {
+      p.setAttribute('class', 'akcent');
+      p.style.opacity = .85;
+    } else {
+      p.setAttribute('class', 'linka');
+      p.style.opacity = (0.07 + 0.16 * (1 - Math.abs(t - 0.5) * 2)).toFixed(3);
+    }
+    svg.append(p);
+  }
+
+  window.pripraveno = Promise.resolve().then(() => {
+    const r = document.querySelector('[data-obsah]').getBoundingClientRect();
+    return { text: document.body.innerText.trim(), obsah: { x: r.x, y: r.y, w: r.width, h: r.height } };
+  });
+</script>
+</body>
+</html>
