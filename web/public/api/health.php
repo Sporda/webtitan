@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Poptávku, kterou zákazník mezitím úspěšně poslal znovu (stejný e-mail, novější záznam), už neposílá.
  *
  * FAIL znamená:
- *   config     – chybí klíč k Resendu nebo adresát (data/contact.env)
+ *   config     – chybí přihlášení k SMTP (SMTP_USER, SMTP_PASS) nebo adresát MAIL_TO (data/contact.env)
  *   leads:N    – N poptávek za poslední 3 dny se stále nepodařilo doručit
  *   crm:N      – N poptávek se nepodařilo poslat do CRM (crm.webtitan.cz); zkouší se znovu při každém volání
  *   inbound:N  – N e-mailů na @webtitan.cz se ani po 30 min nepodařilo přeposlat (Resend to sám zkouší dál)
@@ -31,15 +31,15 @@ const RETRY_DAYS = 3;
 // UptimeRobot čeká na odpověď 30 s. Opakované odesílání proto smí trvat nejvýš 20 s: další pokus se spustí, jen
 // když se i v nejhorším případě (vypršení limitu volání) vejde. Co se nestihne, zkusí další kontrola.
 const TIME_BUDGET = 20;
-const RESEND_MAX = 15; // CURLOPT_TIMEOUT ve wt_resend()
-const CRM_MAX = 8;     // CURLOPT_TIMEOUT ve wt_push_crm()
+const MAIL_MAX = WT_MAIL_MAX; // nejdelší odeslání e-mailu (wt_smtp v _mail.php)
+const CRM_MAX = 8;            // CURLOPT_TIMEOUT ve wt_push_crm()
 
 $started = microtime(true);
 $hasTime = static fn (int $callMax): bool => microtime(true) - $started + $callMax <= TIME_BUDGET;
 $now = time();
 $cfg = wt_config();
 $problems = [];
-$configured = ($cfg['RESEND_API_KEY'] ?? '') !== '' && filter_var((string) ($cfg['MAIL_TO'] ?? ''), FILTER_VALIDATE_EMAIL);
+$configured = wt_mail_configured($cfg);
 if (!$configured) {
     $problems[] = 'config';
 }
@@ -72,7 +72,7 @@ if (is_file(WT_DATA_DIR . '/leads.sqlite')) {
             $q->execute([$since, $now]);
             $mark = $db->prepare('UPDATE leads SET status = ?, info = ?, attempts = attempts + 1, last_try = ? WHERE id = ?');
             foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $lead) {
-                if (!$hasTime(RESEND_MAX)) {
+                if (!$hasTime(MAIL_MAX)) {
                     break;
                 }
                 [$ok, $info] = wt_send_lead($lead, $cfg, true);

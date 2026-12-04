@@ -35,10 +35,10 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 | Soubor | Co dělá |
 |---|---|
 | `web/public/assets/lead.js`, `lead.css` | na všech stránkách kromě ochrany údajů a 404: odkud návštěvník přišel (`window.wtSrc()`), měření kliknutí na výzvy (`data-cta`) a společné funkce formulářů `window.wtLead` (odeslání na `contact.php`, chyby polí, záložní e-mail, okno při odchodu – pravidla a spouštěče, formulář posouzení / kontroly zdarma). Na podstránkách a v článcích navíc formulář „Zavolejte mi / Napsat poptávku“ (`#poptat`) a obsluha okna při odchodu (`dialog.wtx` vykreslí `Sub` podle `offer`) |
-| `web/public/api/contact.php` | formuláře (poptávka, 15min hovor, zavolání, bezplatná kontrola) → uloží do `data/leads.sqlite`, pošle mi e-mail, zákazníkovi krátké potvrzení (přes Resend) a s `CRM_TOKEN` i do CRM |
+| `web/public/api/contact.php` | formuláře (poptávka, 15min hovor, zavolání, bezplatná kontrola) → uloží do `data/leads.sqlite`, pošle mi e-mail, zákazníkovi krátké potvrzení (přes Gmail SMTP) a s `CRM_TOKEN` i do CRM |
 | `web/public/api/_mail.php` | sdílená knihovna: databáze poptávek, e-mail s poptávkou, potvrzení zákazníkovi (zvenku vrací 404) |
 | `web/public/api/health.php` | pro hlídání dostupnosti: `OK` / `FAIL …`; zároveň znovu zkouší doručit poptávky, které napoprvé neodešly |
-| `web/public/api/inbound.php` | webhook Resend Receiving: e-maily na `*@webtitan.cz` přepošle na `MAIL_TO` (ověřuje podpis, zápis do `data/inbound.sqlite`) |
+| `web/public/api/inbound.php` | **nepoužívá se** (Resend už nepoužíváme, poštu přijímá Google): bývalý webhook Resend Receiving – ke smazání z gitu i ze serveru |
 | `web/public/robots.txt`, `favicon.ico` | pro vyhledávače a prohlížeče |
 | `web/src/pages/sitemap.xml.ts` | `sitemap.xml` se skládá při buildu ze všech stránek v `src/pages` (bez 404); `lastmod` jen u článků z `clanky.ts`. Build zároveň spadne, když článek v `clanky.ts` nemá stránku |
 | `web/public/seznam-wmt-….txt` | ověření webu v Seznam Webmaster – nemazat, jinak ověření propadne |
@@ -63,7 +63,7 @@ npm run preview   # náhled sestaveného webu
 
 PHP endpointy v náhledu Astra neběží (formuláře pak nabídnou odeslání e-mailem). S PHP nad sestaveným webem:
 `env WT_DATA_DIR=/tmp/wtdata php -S 127.0.0.1:8000 -t web/dist` – `WT_DATA_DIR` přesměruje databázi a `contact.env`
-mimo `/var/www` (na serveru se nenastavuje). Bez `RESEND_API_KEY` v `contact.env` se nic neodešle, poptávka se jen uloží.
+mimo `/var/www` (na serveru se nenastavuje). Bez `SMTP_USER` a `SMTP_PASS` v `contact.env` se nic neodešle, poptávka se jen uloží.
 
 **Nový článek:** přidat záznam do `web/src/data/clanky.ts` (nahoru, nejnovější první) a stránku
 `web/src/pages/clanky/<slug>/index.astro` s textem uvnitř `<Article slug="…">…</Article>` – karta v rozcestníku,
@@ -113,29 +113,34 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 Mimo web i git, ve složce `/var/www/webtitan/data` (vlastník `webtitan`, práva 700). Nasazení ji nikdy nepřepisuje.
 
 - `leads.sqlite` – všechny poptávky z formulářů (záloha k e-mailům)
-- `inbound.sqlite` – přijaté e-maily na `@webtitan.cz`
-- `contact.env` – konfigurace e-mailu:
+- `inbound.sqlite` – přijaté e-maily na `@webtitan.cz` (z doby Resendu, už se nepoužívá)
+- `contact.env` – konfigurace e-mailu (vlastník `webtitan`, práva 600):
 
 ```
-RESEND_API_KEY=re_…            # odesílání (stačí „Sending access“)
-RESEND_FULL_API_KEY=re_…       # čtení přijatých e-mailů („Full access“) – pro inbound.php
-RESEND_WEBHOOK_SECRET=whsec_…  # podpisový klíč webhooku email.received → https://webtitan.cz/api/inbound.php
-MAIL_TO=adresa, kam chodí poptávky i přeposlané e-maily
-MAIL_FROM=WebTitan <jan@webtitan.cz>
+SMTP_USER=jan@webtitan.cz      # účet Google Workspace, za který web posílá
+SMTP_PASS=xxxx xxxx xxxx xxxx  # heslo aplikace (myaccount.google.com/apppasswords), ne heslo k účtu
+MAIL_TO=jan@webtitan.cz        # kam chodí poptávky (jedna adresa)
+MAIL_FROM=Web WebTitan <admin@webtitan.cz>               # odesílatel upozornění na poptávku
+CONFIRM_FROM=Jan Šporek – WebTitan <jan@webtitan.cz>     # odesílatel potvrzení zákazníkovi
 # volitelně:
-CONFIRM_FROM=Jan Šporek – WebTitan <jan@webtitan.cz>   # odesílatel potvrzení zákazníkovi
 CONFIRM=0                                                # vypne potvrzení zákazníkovi
 CRM_TOKEN=dcrm_…   # token pro zápis z crm.webtitan.cz (Můj účet → API tokeny) → poptávky jdou i do CRM (Poptávky)
 CRM_URL=https://crm.webtitan.cz/api/v1/leads             # výchozí hodnota
+SMTP_HOST=smtp.gmail.com                                 # výchozí hodnota (implicitní TLS)
+SMTP_PORT=465                                            # výchozí hodnota
 ```
+
+Gmail pošle zprávu jen za přihlášený účet nebo za alias přidaný v Gmailu v Nastavení → Účty → „Odesílat poštu
+jako“. Když tam `admin@webtitan.cz` není, Gmail odesílatele přepíše na `jan@webtitan.cz` (e-mail přesto dorazí).
 
 ## E-mail
 
 - **Příjem** od 18. 11. 2026 přes Google Workspace: schránka `jan@webtitan.cz`, aliasy `kontakt@`, `admin@` a další.
   MX `webtitan.cz → 1 smtp.google.com`, SPF `v=spf1 include:_spf.google.com ~all`.
-- **Odesílání** z webu dál přes Resend, doména `webtitan.cz` (region eu-west-1). DNS je ve WEDOS: DKIM `resend._domainkey`, SPF/MX pro `send`.
-- `inbound.php` (příjem přes Resend Receiving a přeposílání do `MAIL_TO`) je po přechodu na Google zbytečný. Po vypnutí Receiving v Resendu ho odstranit.
-- Server sám poštu neposílá ani nepřijímá (Oracle Cloud blokuje port 25).
+- **Odesílání** z webu od 20. 11. 2026 přes Gmail: `_mail.php` se přihlásí k `smtp.gmail.com:465` jako `SMTP_USER`
+  heslem aplikace. Resend se už nepoužívá – jeho DNS záznamy ve WEDOS (DKIM `resend._domainkey`, SPF/MX pro `send`)
+  jdou smazat a `inbound.php` taky.
+- Server sám poštu neposílá ani nepřijímá (port 25 je blokovaný), jen se jako klient přihlašuje ke Gmailu (port 465).
 - Potvrzení zákazníkovi záměrně neopakuje nic z formuláře (ani jméno, ani zprávu) a jedna adresa dostane nejvýš 2 za den,
   aby formulář nešel zneužít k posílání vlastního textu na cizí adresy. Odpověď na potvrzení jde na jan@ rovnou do schránky.
 
@@ -143,7 +148,7 @@ CRM_URL=https://crm.webtitan.cz/api/v1/leads             # výchozí hodnota
 
 `https://webtitan.cz/api/health.php` vrací `OK` (200), nebo `FAIL …` (503):
 
-- `config` – chybí klíč k Resendu nebo adresát v `contact.env`
+- `config` – chybí přihlášení ke Gmailu (`SMTP_USER`, `SMTP_PASS`) nebo adresát `MAIL_TO` v `contact.env`
 - `leads:N` – N poptávek za poslední 3 dny se nepodařilo doručit (zkouší se znovu při každém volání: první hodinu
   po 4 min, pak po hodině; poptávku, kterou zákazník mezitím odeslal znovu úspěšně, už neposílá)
 - `crm:N` – N poptávek se nepodařilo poslat do CRM (zkouší se znovu při každém volání; stejné `externalId`

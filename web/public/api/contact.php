@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Formuláře webtitan.cz (poptávka, 15min hovor, bezplatná kontrola, okno při odchodu) → e-mail přes Resend.
+ * Formuláře webtitan.cz (poptávka, 15min hovor, bezplatná kontrola, okno při odchodu) → e-mail přes Gmail (SMTP).
  *
  * POST /api/contact.php  (Content-Type: application/json)
  *   {"source":"poptavka|hovor|zavolat|kontrola|exit","name":"…","email":"…","phone":"…","message":"…","website":"","page":"/",
@@ -15,8 +15,9 @@ declare(strict_types=1);
  * - E-mail posílá sdílená knihovna _mail.php; nedoručené poptávky znovu zkouší health.php.
  * - Zákazník dostane krátké potvrzení (bez opakování jeho textu, nejvýš 2× za den na jednu adresu).
  * - S CRM_TOKEN v contact.env jde poptávka i do CRM (crm.webtitan.cz → Poptávky), i když e-mail selže.
- * - Konfigurace (klíč k Resendu, adresát) je v /var/www/webtitan/data/contact.env mimo web a mimo git:
- *     RESEND_API_KEY=re_…
+ * - Konfigurace (přihlášení ke Gmailu, adresát) je v /var/www/webtitan/data/contact.env mimo web a mimo git:
+ *     SMTP_USER=jan@webtitan.cz
+ *     SMTP_PASS=heslo aplikace Google (16 znaků)
  *     MAIL_TO=adresa@kam.pujdou.poptavky
  *     MAIL_FROM=WebTitan <jan@webtitan.cz>
  * - Ochrana: kontrola Origin, jen JSON, skryté pole „website“ proti robotům, limity na IP (IP se ukládá jen jako otisk).

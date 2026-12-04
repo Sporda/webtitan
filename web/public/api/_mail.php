@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Sdílená knihovna poptávek (používají ji contact.php a health.php):
- * databáze data/leads.sqlite, e-mail s poptávkou pro mě a potvrzení pro zákazníka přes Resend API.
+ * databáze data/leads.sqlite, e-mail s poptávkou pro mě a potvrzení pro zákazníka přes SMTP Google Workspace
+ * (smtp.gmail.com, účet jan@webtitan.cz, heslo aplikace). Server sám poštu neposílá, jen se přihlásí ke Gmailu.
  * Při přímém otevření v prohlížeči vrací 404 – nic neodesílá a nic nevypisuje.
  */
 
@@ -26,8 +27,9 @@ const WT_SOURCES = [
 const WT_CONFIRM_PER_DAY = 2;
 
 /**
- * Konfigurace z data/contact.env: RESEND_API_KEY, MAIL_TO, MAIL_FROM; volitelně CONFIRM_FROM, CONFIRM=0,
- * CRM_TOKEN (token pro zápis z crm.webtitan.cz → Můj účet → API tokeny) a CRM_URL.
+ * Konfigurace z data/contact.env: SMTP_USER (účet Google Workspace), SMTP_PASS (heslo aplikace), MAIL_TO, MAIL_FROM;
+ * volitelně SMTP_HOST, SMTP_PORT, CONFIRM_FROM, CONFIRM=0, CRM_TOKEN (token pro zápis z crm.webtitan.cz →
+ * Můj účet → API tokeny) a CRM_URL.
  */
 function wt_config(): array
 {
@@ -111,30 +113,148 @@ function wt_leads_db(): PDO
     return $db;
 }
 
-/** POST na Resend /emails. Vrací [bool ok, string info] – info je id e-mailu, nebo popis chyby. */
-function wt_resend(array $body, string $key): array
-{
-    $ch = curl_init('https://api.resend.com/emails');
-    curl_setopt_array($ch, [
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => json_encode($body, JSON_UNESCAPED_UNICODE),
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 6,
-        CURLOPT_TIMEOUT        => 15,
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $key,
-            'Content-Type: application/json',
-            'User-Agent: webtitan-contact/1.1',
-        ],
-    ]);
-    $resp = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $err = curl_error($ch);
+/** Nejdelší doba jednoho odeslání v sekundách (health.php podle ní plánuje, kolik pokusů stihne). */
+const WT_MAIL_MAX = 15;
 
-    if ($resp !== false && $code >= 200 && $code < 300) {
-        return [true, (string) (json_decode((string) $resp, true)['id'] ?? '')];
+/** Je odesílání nastavené? Přihlášení k SMTP a adresát poptávek. */
+function wt_mail_configured(array $cfg): bool
+{
+    return filter_var((string) ($cfg['SMTP_USER'] ?? ''), FILTER_VALIDATE_EMAIL) !== false
+        && ($cfg['SMTP_PASS'] ?? '') !== ''
+        && filter_var((string) ($cfg['MAIL_TO'] ?? ''), FILTER_VALIDATE_EMAIL) !== false;
+}
+
+/** „Jméno <adresa>“ nebo „adresa“ → [hodnota hlavičky, holá adresa], nebo null, když adresa neplatí. */
+function wt_mail_address(string $s): ?array
+{
+    $s = trim(str_replace(["\r", "\n"], '', $s));
+    if (preg_match('/^(.*)<([^<>]+)>$/u', $s, $m)) {
+        [$name, $addr] = [trim($m[1], " \t\"'"), trim($m[2])];
+    } else {
+        [$name, $addr] = ['', $s];
     }
-    return [false, $err !== '' ? 'curl: ' . $err : 'resend ' . $code . ': ' . mb_substr((string) $resp, 0, 300)];
+    if (filter_var($addr, FILTER_VALIDATE_EMAIL) === false) {
+        return null;
+    }
+    if ($name === '') {
+        return [$addr, $addr];
+    }
+    // jméno s diakritikou jako kódované slovo (RFC 2047), čisté ASCII v uvozovkách (kvůli čárkám, tečkám apod.)
+    $display = preg_match('/[^\x20-\x7E]/', $name)
+        ? mb_encode_mimeheader($name, 'UTF-8', 'B', "\r\n")
+        : '"' . addcslashes($name, '"\\') . '"';
+    return [$display . ' <' . $addr . '>', $addr];
+}
+
+/**
+ * Sestaví e-mail (text + HTML, base64) a pošle ho přes SMTP.
+ * $msg: from („Jméno <adresa>“), to (adresa), subject, html, text; volitelně reply_to (adresa) a headers [název => hodnota].
+ * Gmail odešle zprávu jen za přihlášený účet nebo jeho alias nastavený v „Odesílat poštu jako“, jinak From přepíše.
+ * Vrací [bool ok, string info] – info je odpověď serveru (s id zprávy), nebo popis chyby. Heslo do info nikdy nejde.
+ */
+function wt_send_mail(array $msg, array $cfg): array
+{
+    if (!wt_mail_configured($cfg)) {
+        return [false, 'not configured'];
+    }
+    $from = wt_mail_address((string) ($msg['from'] ?? ''));
+    $to = wt_mail_address((string) ($msg['to'] ?? ''));
+    if ($from === null || $to === null) {
+        return [false, 'invalid address'];
+    }
+    $domain = substr((string) strrchr($from[1], '@'), 1) ?: 'webtitan.cz';
+    $boundary = 'wt-' . bin2hex(random_bytes(12));
+    $headers = [
+        'Date: ' . date(DATE_RFC2822),
+        'From: ' . $from[0],
+        'To: ' . $to[0],
+        'Subject: ' . mb_encode_mimeheader(str_replace(["\r", "\n"], ' ', (string) ($msg['subject'] ?? '')), 'UTF-8', 'B', "\r\n", 9),
+        'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $domain . '>',
+        'MIME-Version: 1.0',
+    ];
+    $replyTo = wt_mail_address((string) ($msg['reply_to'] ?? ''));
+    if ($replyTo !== null) {
+        $headers[] = 'Reply-To: ' . $replyTo[1];
+    }
+    foreach ((array) ($msg['headers'] ?? []) as $k => $v) {
+        if (preg_match('/^[A-Za-z][A-Za-z0-9-]*$/', (string) $k)) {
+            $headers[] = $k . ': ' . str_replace(["\r", "\n"], ' ', (string) $v);
+        }
+    }
+    $headers[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
+    $part = static fn (string $type, string $body): string => '--' . $boundary . "\r\n"
+        . 'Content-Type: ' . $type . "; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($body), 76, "\r\n");
+    $data = implode("\r\n", $headers) . "\r\n\r\n"
+          . $part('text/plain', (string) ($msg['text'] ?? ''))
+          . $part('text/html', (string) ($msg['html'] ?? ''))
+          . '--' . $boundary . "--\r\n";
+    // tečka na začátku řádku by ukončila zprávu (u base64 nenastane, pojistka pro hlavičky)
+    $data = (string) preg_replace('/^\./m', '..', $data);
+    return wt_smtp($cfg, $to[1], $data);
+}
+
+/**
+ * SMTP rozhovor: implicitní TLS (port 465), AUTH PLAIN, jeden příjemce. Celé odeslání nejvýš WT_MAIL_MAX sekund.
+ * Obálka (MAIL FROM) je vždy přihlášený účet. Vrací [bool ok, string info].
+ */
+function wt_smtp(array $cfg, string $rcpt, string $data): array
+{
+    $host = (string) ($cfg['SMTP_HOST'] ?? 'smtp.gmail.com');
+    $port = (int) ($cfg['SMTP_PORT'] ?? 465);
+    $user = (string) $cfg['SMTP_USER'];
+    $pass = str_replace(' ', '', (string) $cfg['SMTP_PASS']); // heslo aplikace Google se ukazuje se mezerami
+    $deadline = microtime(true) + WT_MAIL_MAX;
+
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
+    $fp = @stream_socket_client('ssl://' . $host . ':' . $port, $errno, $errstr, 6, STREAM_CLIENT_CONNECT, $ctx);
+    if ($fp === false) {
+        return [false, mb_substr('smtp connect: ' . $errstr . ' (' . $errno . ')', 0, 300)];
+    }
+    // Odpověď serveru, i víceřádková („250-…“ až „250 …“) → [kód, text]; 0 = vypršel čas nebo spojení skončilo.
+    $read = static function () use ($fp, $deadline): array {
+        $text = '';
+        while (true) {
+            $left = $deadline - microtime(true);
+            if ($left <= 0) {
+                return [0, 'timeout'];
+            }
+            stream_set_timeout($fp, max(1, (int) ceil($left)));
+            $line = fgets($fp, 2048);
+            if ($line === false) {
+                return [0, trim($text . ' connection closed')];
+            }
+            $text .= $line;
+            if (strlen($line) < 4 || $line[3] !== '-') {
+                return [(int) substr($line, 0, 3), trim(str_replace(["\r", "\n"], ' ', $text))];
+            }
+        }
+    };
+    $steps = [
+        ['spojení', null, [220]],
+        ['EHLO', 'EHLO webtitan.cz', [250]],
+        ['AUTH', 'AUTH PLAIN ' . base64_encode("\0" . $user . "\0" . $pass), [235]],
+        ['MAIL FROM', 'MAIL FROM:<' . $user . '>', [250]],
+        ['RCPT TO', 'RCPT TO:<' . $rcpt . '>', [250, 251]],
+        ['DATA', 'DATA', [354]],
+        ['zpráva', rtrim($data, "\r\n") . "\r\n.", [250]],
+    ];
+    try {
+        $last = '';
+        foreach ($steps as [$label, $line, $ok]) {
+            if ($line !== null && fwrite($fp, $line . "\r\n") === false) {
+                return [false, 'smtp ' . $label . ': zápis selhal'];
+            }
+            [$code, $last] = $read();
+            if (!in_array($code, $ok, true)) {
+                return [false, mb_substr('smtp ' . $label . ': ' . $code . ' ' . $last, 0, 300)];
+            }
+        }
+        @fwrite($fp, "QUIT\r\n");
+        return [true, mb_substr($last, 0, 200)];
+    } finally {
+        fclose($fp);
+    }
 }
 
 function wt_h(string $s): string
@@ -281,10 +401,9 @@ function wt_origin_line(array $lead): string
  */
 function wt_send_lead(array $lead, array $cfg, bool $retry = false): array
 {
-    $key = (string) ($cfg['RESEND_API_KEY'] ?? '');
     $to = (string) ($cfg['MAIL_TO'] ?? '');
     $from = (string) ($cfg['MAIL_FROM'] ?? 'WebTitan <jan@webtitan.cz>');
-    if ($key === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+    if (!wt_mail_configured($cfg)) {
         return [false, 'not configured'];
     }
 
@@ -348,11 +467,11 @@ function wt_send_lead(array $lead, array $cfg, bool $retry = false): array
           . ($origin !== '' ? "Odkud: $origin\n" : '') . "\n$message\n\n"
           . ($hasEmail ? "Odpovězte přímo na tento e-mail – odpověď půjde zákazníkovi.\n" : "Zákazník nechal jen telefon – zavolejte mu.\n");
 
-    $body = ['from' => $from, 'to' => [$to], 'subject' => $subject, 'html' => $html, 'text' => $text];
+    $msg = ['from' => $from, 'to' => $to, 'subject' => $subject, 'html' => $html, 'text' => $text];
     if ($hasEmail) {
-        $body['reply_to'] = $email;
+        $msg['reply_to'] = $email;
     }
-    return wt_resend($body, $key);
+    return wt_send_mail($msg, $cfg);
 }
 
 function wt_crm_enabled(array $cfg): bool
@@ -432,10 +551,9 @@ function wt_confirm_allowed(PDO $db, array $cfg, string $email, int $now): bool
  */
 function wt_send_confirmation(array $lead, array $cfg): array
 {
-    $key = (string) ($cfg['RESEND_API_KEY'] ?? '');
     $email = (string) ($lead['email'] ?? '');
     $from = (string) ($cfg['CONFIRM_FROM'] ?? 'Jan Šporek – WebTitan <jan@webtitan.cz>');
-    if ($key === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (!wt_mail_configured($cfg) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return [false, 'not configured'];
     }
     $source = (string) ($lead['source'] ?? 'poptavka');
@@ -501,13 +619,13 @@ function wt_send_confirmation(array $lead, array $cfg): array
           . "Tento e-mail přišel, protože někdo s vaší adresou vyplnil formulář na webtitan.cz. "
           . "Pokud jste to nebyli vy, e-mail prosím ignorujte.\n";
 
-    return wt_resend([
+    return wt_send_mail([
         'from'    => $from,
-        'to'      => [$email],
+        'to'      => $email,
         'subject' => $subject,
         'html'    => $html,
         'text'    => $text,
-        // automatické odpovědi (dovolená apod.) na potvrzení neodpovídají → žádné smyčky přes inbound.php
+        // automatické odpovědi (dovolená apod.) na potvrzení neodpovídají → žádné smyčky
         'headers' => ['Auto-Submitted' => 'auto-generated'],
-    ], $key);
+    ], $cfg);
 }
