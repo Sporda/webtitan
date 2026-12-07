@@ -147,15 +147,9 @@
   /* lichý počet: první karta přes celou šířku, snímek vlevo */
   .show-odd .show:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); align-items: center; }
   .show-odd .show:first-child .show-body { padding: 8px 12px 8px 0; }
-  .show-looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 2px 0 4px; }
-  .show-looks a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: #fff; transition: transform .2s, border-color .2s; }
-  .show-looks a:hover { transform: translateY(-2px); border-color: var(--navy); }
-  .show-looks img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-  .show-looks span { display: block; padding: 6px 9px; font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .show-looks b { color: var(--text); }
   @media (max-width: 860px) {
     .show-grid, .show-odd .show:first-child { grid-template-columns: 1fr; }
     .show-odd .show:first-child .show-body { padding: 20px 8px 6px; }
   }
-  @media (prefers-reduced-motion: reduce) { .show, .show-img img, .show-looks a { transition: none; } .show:hover, .show-looks a:hover { transform: none; } .show:hover .show-img img { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .show, .show-img img { transition: none; } .show:hover { transform: none; } .show:hover .show-img img { transform: none; } }
   .thumb .ref-pro { padding: 0 16px 14px; margin-top: -6px; font-size: 12.5px; font-weight: 600; color: var(--dim); }

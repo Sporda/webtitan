@@ -21,13 +21,6 @@ const img = (o: string, w: number) => `/assets/ukazky/${o}-${w}.webp`;
         <span class="case-tag" set:html={d.obor} />
         <h3><a href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}_title`} set:html={d.titulek} /></h3>
         <p set:html={d.text} />
-        {d.vzhledy && (
-          <ul class="show-looks" aria-label="Vzhledy">
-            {d.vzhledy.map((v) => (
-              <li><a href={v.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}_${v.pismeno.toLowerCase()}`}><img src={img(v.obrazek, 800)} alt="" width="800" height="500" loading="lazy" decoding="async"><span><b>{v.pismeno}</b> <Fragment set:html={v.nazev} /></span></a></li>
-            ))}
-          </ul>
-        )}
         <a class="btn btn-line show-cta" href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}`}>Vyzkoušet demo <span class="arr" aria-hidden="true">↗</span></a>
       </div>
     </article>

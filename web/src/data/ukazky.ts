@@ -18,27 +18,45 @@ export interface Demo {
   alt: string;
   /** false = demo je připravené, ale ještě neběží na serveru – nikde se neukazuje. Po nasazení přepnout na true. */
   online: boolean;
-  /** Jeden systém ve více vzhledech (kroužky): malé náhledy s odkazem na každý vzhled. */
-  vzhledy?: { pismeno: string; nazev: string; obrazek: string; url: string }[];
 }
 
-/** Pořadí = pořadí na webu (nejnovější první). Sudý počet → mřížka 2×N, lichý → první karta přes celou šířku. */
+/**
+ * Pořadí = pořadí na webu (nejnovější první). Sudý počet → mřížka 2×N, lichý → první karta přes celou šířku.
+ * Tři systémy pro kroužky a tábory běží na jedné doméně (krouzky-demo.webtitan.cz/a, /b, /c) – navenek jsou samostatné.
+ */
 export const DEMA: Demo[] = [
   {
-    id: "krouzky",
-    obor: "Kroužky a&nbsp;tábory",
-    titulek: "Parta. – jeden systém, tři vzhledy",
-    text: "Přihlášky, docházka, platby od rodičů, čekací listina na tábory a&nbsp;portál pro rodiče. Ze tří návrhů vzhledu se nedal vybrat jeden, tak má systém všechny tři – přepínají se jedním kliknutím.",
-    url: "https://krouzky-demo.webtitan.cz/",
-    domena: "krouzky-demo.webtitan.cz",
-    obrazek: "demo-krouzky-b",
-    alt: "Systém pro kroužky a tábory Parta. – přehled dne klubu, platby, tábory a uvolněné místo pro náhradníka (ukázková data)",
+    id: "krouzky-rozvrh",
+    obor: "Kroužky pro děti",
+    titulek: "Rozvrh kroužků – docházka, lektoři a&nbsp;omluvenky",
+    text: "Kroužek, který právě běží, se soupiskou a&nbsp;docházkou, rozvrh dne podle hal a&nbsp;kluboven a&nbsp;aplikace pro lektory u&nbsp;hřiště. Omluvenky systém sám najde ve zprávách rodičů.",
+    url: "https://krouzky-demo.webtitan.cz/a",
+    domena: "krouzky-demo.webtitan.cz/a",
+    obrazek: "demo-krouzky-a",
+    alt: "Systém Rozvrh kroužků – běžící fotbal s docházkou, rozvrh dne podle míst a zpráva rodiče s omluvenkou (ukázková data)",
     online: true,
-    vzhledy: [
-      { pismeno: "A", nazev: "Rozvrh", obrazek: "demo-krouzky-a", url: "https://krouzky-demo.webtitan.cz/a" },
-      { pismeno: "B", nazev: "Odpoledne v&nbsp;klubu", obrazek: "demo-krouzky-b", url: "https://krouzky-demo.webtitan.cz/b" },
-      { pismeno: "C", nazev: "Tábor", obrazek: "demo-krouzky-c", url: "https://krouzky-demo.webtitan.cz/c" },
-    ],
+  },
+  {
+    id: "krouzky-platby",
+    obor: "Spolky a&nbsp;kluby",
+    titulek: "Platby a&nbsp;rodiče – kancelář malého spolku",
+    text: "Platby kroužků s&nbsp;QR a&nbsp;párováním z&nbsp;banky, upomínky bez poplatku, potvrzení pro zaměstnavatele a&nbsp;pojišťovnu, karty dětí a&nbsp;rodin a&nbsp;zprávy rodičům. Pro spolek, kde vedoucí dělá všechno sama.",
+    url: "https://krouzky-demo.webtitan.cz/b",
+    domena: "krouzky-demo.webtitan.cz/b",
+    obrazek: "demo-krouzky-b",
+    alt: "Systém Platby a rodiče – dnešek v klubu, platby kroužků, tábory a uvolněné místo pro náhradníka (ukázková data)",
+    online: true,
+  },
+  {
+    id: "krouzky-tabory",
+    obor: "Letní tábory",
+    titulek: "Letní tábory – přihlášky, stany a&nbsp;čekací listina",
+    text: "Tábořiště shora se stany, ošetřovnou a&nbsp;programem, přihlášky s&nbsp;čekací listinou a&nbsp;uvolněné místo, které si náhradník přijme z&nbsp;SMS. Systém hlídá i&nbsp;zákon: zotavovací akci, posudky a&nbsp;ohlášení KHS.",
+    url: "https://krouzky-demo.webtitan.cz/c",
+    domena: "krouzky-demo.webtitan.cz/c",
+    obrazek: "demo-krouzky-c",
+    alt: "Systém Letní tábory – mapa tábořiště se stany, přehled turnusu a nové přihlášky (ukázková data)",
+    online: true,
   },
   {
     id: "autoservis",
@@ -89,17 +107,26 @@ export const DEMA: Demo[] = [
 /** Dema, která běží (jen ta se ukazují). */
 export const demaOnline = (ids?: string[]) => DEMA.filter((d) => d.online && (!ids || ids.includes(d.id)));
 
+/** Mozaika v úvodu: nejnovější běžící dema, z jedné domény jen jedno (ať úvod nezaberou tři systémy pro kroužky). */
+export const demaUvod = (pocet: number) =>
+  demaOnline().filter((d, i, all) => all.findIndex((x) => new URL(x.url).host === new URL(d.url).host) === i).slice(0, pocet);
+
+/** Krátký název systému pro odkaz: část titulku před pomlčkou („Letní tábory – …“ → „Letní tábory“). */
+export const nazevDema = (d: Demo) => d.titulek.split(" – ")[0];
+
 export interface Navrh {
   pismeno: string;
   nazev: string;
   obrazek: string;
   vybrany?: boolean;
+  /** Samostatný systém, který z tohoto návrhu vznikl (když se postavily všechny tři). */
+  demo?: string;
 }
 export interface SadaNavrhu {
   projekt: string;
   obor: string;
-  /** Které demo z DEMA z návrhů vzniklo (odkaz „Hotový systém“, jen když demo běží). */
-  demo: string;
+  /** Které demo z DEMA z vybraného návrhu vzniklo (odkaz „Hotový systém“, jen když demo běží). */
+  demo?: string;
   navrhy: Navrh[];
 }
 
@@ -126,18 +153,22 @@ export const NAVRHY: SadaNavrhu[] = [
     ],
   },
   {
-    projekt: "Parta.",
-    obor: "kroužky a&nbsp;tábory",
-    demo: "krouzky",
+    projekt: "Kroužky a tábory",
+    obor: "z&nbsp;každého návrhu samostatný systém",
     navrhy: [
-      { pismeno: "A", nazev: "Rozvrh", obrazek: "navrh-krouzky-a", vybrany: true },
-      { pismeno: "B", nazev: "Odpoledne v&nbsp;klubu", obrazek: "navrh-krouzky-b", vybrany: true },
-      { pismeno: "C", nazev: "Tábor", obrazek: "navrh-krouzky-c", vybrany: true },
+      { pismeno: "A", nazev: "Rozvrh", obrazek: "navrh-krouzky-a", vybrany: true, demo: "krouzky-rozvrh" },
+      { pismeno: "B", nazev: "Odpoledne v&nbsp;klubu", obrazek: "navrh-krouzky-b", vybrany: true, demo: "krouzky-platby" },
+      { pismeno: "C", nazev: "Tábor", obrazek: "navrh-krouzky-c", vybrany: true, demo: "krouzky-tabory" },
     ],
   },
 ];
 
+/** Systémy, které ze sady návrhů vznikly: jeden u sady, nebo jeden u každého návrhu. */
+export const demaSady = (s: SadaNavrhu) => (s.demo ? [s.demo] : s.navrhy.flatMap((n) => (n.demo ? [n.demo] : [])));
+
 // Překlep v id dema u sady návrhů shodí build – jinak by odkaz „Hotový systém“ potichu chyběl.
 for (const s of NAVRHY) {
-  if (!DEMA.some((d) => d.id === s.demo)) throw new Error(`Návrhy ${s.projekt}: neznámé demo „${s.demo}“`);
+  const ids = demaSady(s);
+  if (!ids.length) throw new Error(`Návrhy ${s.projekt}: chybí demo`);
+  for (const id of ids) if (!DEMA.some((d) => d.id === id)) throw new Error(`Návrhy ${s.projekt}: neznámé demo „${id}“`);
 }

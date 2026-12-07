@@ -11,7 +11,7 @@ import RefThumb from "../components/RefThumb.astro";
 import OthersCard from "../components/OthersCard.astro";
 import Ukazky from "../components/Ukazky.astro";
 import { ZADAVATELE, reference } from "../data/reference";
-import { DEMA, NAVRHY, demaOnline } from "../data/ukazky";
+import { NAVRHY, demaOnline, demaSady, demaUvod, nazevDema } from "../data/ukazky";
 import Base from "../layouts/Base.astro";
 import Sprite from "../components/Sprite.astro";
 import Nav from "../components/Nav.astro";
@@ -30,15 +30,19 @@ const KLIENTI = ["Fitness Ural", "GP Rooms", "Hostel Loket", "Penzion Loket", "S
 const faq = otazky(["jak-probiha-15min-hovor", "kde-pusobite-muzeme-potkat", "kolik-bude-stat", "delate-mobilni-aplikace", "nemam-presne-zadani-vadi", "jak-dlouho-trva", "komu-patri-aplikace-web", "umite-prevzit-data-excelu", "budu-si-moci-web", "napojite-ucetnictvi-platby-nebo", "postarate-hosting-provoz", "co-stane-po-odeslani"]);
 const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#faq", ...faqLd(faq) });
 
-/** Mozaika v úvodu: 4 nejnovější dema, u přepínače „web / e-shop“ weby a e-shopy (obrázek a popis z data/reference.ts). */
-const heroDema = demaOnline().slice(0, 4);
+/** Mozaika v úvodu: 4 nejnovější dema (z jedné domény jedno), u přepínače „web / e-shop“ weby a e-shopy (obrázek a popis z data/reference.ts). */
+const heroDema = demaUvod(4);
 const heroWeby = [
   { id: "vb-porcelan", stitek: "E-shop s&nbsp;porcelánem", url: "https://vb-porcelan.webtitan.cz/" },
   { id: "fitness-ural", stitek: "Web fitness centra", url: "https://www.fitnessural.cz/" },
   { id: "dev-duck", stitek: "Web vlastní značky", url: "https://devduck.webtitan.cz/" },
   { id: "bmp-konfigurator", stitek: "3D konfigurátor", url: "https://konfigurator-bmp.webtitan.cz/" },
 ].map((w) => { const r = reference(w.id); return { ...w, obrazek: r.obrazek, alt: r.karta?.alt ?? "" }; });
-const demoUrl = (id: string) => DEMA.find((d) => d.id === id && d.online)?.url;
+/** Odkazy „Hotový systém“ u sady návrhů – jen na dema, která běží. Víc systémů → odkaz s názvem každého. */
+const hotoveSystemy = (ids: string[]) => {
+  const dema = demaOnline(ids);
+  return dema.map((d) => ({ id: d.id, url: d.url, text: dema.length > 1 ? nazevDema(d) : "Hotový systém" }));
+};
 const tag = (html: string) => html.replaceAll("&nbsp;", " ");
 ---
 <Base
@@ -186,14 +190,15 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
       <div class="nv">
         {NAVRHY.map((s) => {
           const vse = s.navrhy.every((n) => n.vybrany);
-          const url = demoUrl(s.demo);
           return (
             <div class="card nv-set">
               <div class="nv-head">
                 <h3>{s.projekt}</h3>
                 <p set:html={s.obor} />
                 <span class="nv-pick">{vse ? "Vybrané všechny tři" : `Vybraný návrh ${s.navrhy.find((n) => n.vybrany)?.pismeno}`}</span>
-                {url && <a class="link-cta" href={url} target="_blank" rel="noopener" data-cta={`navrhy_${s.demo}`}>Hotový systém <span class="arr" aria-hidden="true">↗</span></a>}
+                {hotoveSystemy(demaSady(s)).map((h) => (
+                  <a class="link-cta" href={h.url} target="_blank" rel="noopener" data-cta={`navrhy_${h.id}`} set:html={`${h.text} <span class="arr" aria-hidden="true">↗</span>`} />
+                ))}
               </div>
               <ul class="nv-list">
                 {s.navrhy.map((n) => {
