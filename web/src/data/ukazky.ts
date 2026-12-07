@@ -33,7 +33,7 @@ export const DEMA: Demo[] = [
     domena: "krouzky-demo.webtitan.cz",
     obrazek: "demo-krouzky-b",
     alt: "Systém pro kroužky a tábory Parta. – přehled dne klubu, platby, tábory a uvolněné místo pro náhradníka (ukázková data)",
-    online: false,
+    online: true,
     vzhledy: [
       { pismeno: "A", nazev: "Rozvrh", obrazek: "demo-krouzky-a", url: "https://krouzky-demo.webtitan.cz/a" },
       { pismeno: "B", nazev: "Odpoledne v&nbsp;klubu", obrazek: "demo-krouzky-b", url: "https://krouzky-demo.webtitan.cz/b" },
