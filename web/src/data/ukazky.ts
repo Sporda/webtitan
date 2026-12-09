@@ -28,6 +28,18 @@ export interface Demo {
  */
 export const DEMA: Demo[] = [
   {
+    id: "lyzak",
+    obor: "Školy",
+    titulek: "Lyžařský kurz – odjezd, platby a&nbsp;dokumenty",
+    text: "Ráno u&nbsp;autobusu: kdo ještě chybí a&nbsp;proč, bezinfekčnost podepsaná v&nbsp;mobilu rodiče, platby s&nbsp;QR a&nbsp;párováním z&nbsp;banky, půjčovna, družstva podle pokynu MŠMT a&nbsp;léky u&nbsp;zdravotnice. Instruktor odbavuje a&nbsp;přepočítává družstvo z&nbsp;telefonu.",
+    url: "https://lyzak-demo.webtitan.cz/",
+    domena: "lyzak-demo.webtitan.cz",
+    obrazek: "demo-lyzak",
+    zare: "#7fd0ff",
+    alt: "Systém pro školní lyžařský kurz – odpočet do odjezdu autobusu, kdo ještě chybí, kontrola podle předpisů a počasí na 6 dní (ukázková data)",
+    online: true,
+  },
+  {
     id: "krouzky-rozvrh",
     obor: "Kroužky pro děti",
     titulek: "Rozvrh kroužků – docházka, lektoři a&nbsp;omluvenky",
