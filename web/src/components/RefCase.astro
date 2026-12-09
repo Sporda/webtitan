@@ -1,6 +1,6 @@
 ---
 // Velká karta reference (Zadání / Řešení / Přínos) z data/reference.ts.
-// home = úvodní stránka: karta se zvýrazní podle toho, co návštěvník hledá (data-rel, štítek „Podobné vašemu zadání“).
+// home = úvodní stránka (karta se objeví při posouvání).
 import { reference, ZADAVATELE } from "../data/reference";
 interface Props { id: string; home?: boolean }
 const r = reference(Astro.props.id);
@@ -9,8 +9,7 @@ if (!k) throw new Error(`Reference ${r.id} nemá velkou kartu`);
 const home = Astro.props.home ?? false;
 const pro = r.pro && ZADAVATELE[r.pro]; // neznámý klíč zastaví už data/reference.ts
 ---
-<article class={home ? "card case rv" : "card case"} data-rel={home ? r.rel : undefined}>
-  {home && <span class="match-tag">Podobné vašemu zadání</span>}
+<article class={home ? "card case rv" : "card case"}>
   <div class="case-shot">
     <div class="browser">
       <div class="browser-bar"><i></i><i></i><i></i><span set:html={k.domena}></span></div>

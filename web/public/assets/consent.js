@@ -86,22 +86,32 @@
   if (!enabled) return;
 
   // ---------- lišta ----------
-  // barvy z proměnných stránky (všechny styly webu je definují stejně), v závorce záloha
+  // Kompaktní pruh v levém dolním rohu: krátký text a obě volby stejně velké vedle něj (na mobilu pod ním), aby
+  // nezakrýval úvod. Podrobnosti jsou v ochraně osobních údajů (odkaz v textu).
+  // Barvy z proměnných stránky (všechny styly webu je definují stejně), v závorce záloha.
   const css = `
-  .ck { position: fixed; left: 16px; bottom: 16px; z-index: 90; width: min(440px, calc(100% - 32px)); padding: 20px 20px 18px;
-    border-radius: 22px; background: var(--card, #faf6ef); color: var(--text, #1b342c); border: 1px solid var(--line, #e0d5c3);
-    box-shadow: 0 2px 4px rgba(31, 61, 52, .05), 0 30px 60px -24px rgba(31, 61, 52, .45); font: 15px/1.5 Manrope, "Manrope Fallback", system-ui, sans-serif; }
+  .ck { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 12px 16px;
+    width: min(660px, calc(100% - 32px)); padding: 10px 10px 10px 18px; border-radius: 18px;
+    background: var(--card, #faf6ef); color: var(--text, #1b342c); border: 1px solid var(--line, #e0d5c3);
+    box-shadow: 0 2px 4px rgba(31, 61, 52, .05), 0 24px 48px -24px rgba(31, 61, 52, .45); font: 13.5px/1.45 Manrope, "Manrope Fallback", system-ui, sans-serif;
+    animation: ck-in .4s cubic-bezier(.2, .8, .2, 1); }
   .ck[hidden] { display: none; }
-  .ck b { display: block; font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-  .ck p { margin: 0 0 14px; color: var(--muted, #4d5a52); }
+  .ck p { flex: 1 1 auto; margin: 0; color: var(--muted, #4d5a52); }
+  .ck b { color: var(--text, #1b342c); font-weight: 800; }
   .ck p a { color: var(--navy, #1f3d34); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .ck-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-  .ck-btns button { flex: 1 1 140px; min-height: 46px; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; border: 1px solid var(--navy, #1f3d34); }
+  .ck-btns { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ck-btns button { min-height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-weight: 800; cursor: pointer; border: 1px solid var(--navy, #1f3d34); white-space: nowrap; }
   .ck-yes { background: var(--navy, #1f3d34); color: #fff; }
   .ck-no { background: #fff; color: var(--navy, #1f3d34); }
   .ck-btns button:focus-visible, .ck-open:focus-visible { outline: 3px solid var(--orange-lg, #c4400f); outline-offset: 2px; }
   .ck-open { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 600px) { .ck { left: 10px; right: 10px; bottom: 10px; width: auto; } }`;
+  @media (pointer: coarse) { .ck-btns button { min-height: 44px; } }
+  @media (max-width: 600px) {
+    .ck { left: 0; right: 0; bottom: 0; width: auto; flex-direction: column; align-items: stretch; gap: 8px;
+      padding: 12px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 18px 18px 0 0; font-size: 13px; line-height: 1.42; }
+  }
+  @keyframes ck-in { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .ck { animation: none; } }`;
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
@@ -111,10 +121,9 @@
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-labelledby", "ck-t");
   box.hidden = true;
-  box.innerHTML = '<b id="ck-t">Cookies pro měření webu a reklamy</b>'
-    + '<p>Web funguje i&nbsp;bez nich. Se souhlasem nahraji, jak web procházíte (bez toho, co píšete do formulářů), abych viděl, '
-    + 'kde se lidé zasekávají, a&nbsp;použiji cookies Seznamu (Sklik) a&nbsp;Googlu (Ads), abych věděl, které reklamy přivádějí '
-    + 'poptávky. <a href="/ochrana-osobnich-udaju.html#h-cookies">Podrobnosti</a></p>'
+  box.innerHTML = '<p><b id="ck-t">Můžu použít cookies?</b> Nahraji průchod webem (bez textu z&nbsp;formulářů) '
+    + 'a&nbsp;změřím, které reklamy Seznamu a&nbsp;Googlu fungují. '
+    + '<a href="/ochrana-osobnich-udaju.html#h-cookies">Podrobnosti</a></p>'
     + '<div class="ck-btns"><button type="button" class="ck-no">Jen nezbytné</button><button type="button" class="ck-yes">Povolit</button></div>';
 
   function decide(ok) {

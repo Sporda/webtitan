@@ -1,5 +1,5 @@
-// Ukázky: klikací dema a návrhy vzhledu. Jedno místo pro úvodní stránku (mozaika v úvodu, sekce „Ukázky“ a „Návrhy
-// vzhledu“), stránku Vývoj aplikací a Správu IT (components/Ukazky.astro).
+// Ukázky: klikací dema a návrhy vzhledu. Jedno místo pro úvodní stránku (přehlídka dem v úvodu – components/Reel.astro,
+// sekce „Návrhy vzhledu“), stránku Vývoj aplikací a Správu IT (components/Ukazky.astro).
 // Obrázky jsou v public/assets/ukazky/: <obrazek>-1600.webp a <obrazek>-800.webp (dema), <obrazek>-1600.webp
 // a <obrazek>-640.webp (návrhy). Snímek dema: 1440×900 při 2× bez lišty „Chci takový systém“, převést přes cwebp
 // (-q 80 -resize 1600 0, -q 78 -resize 800 0). Texty jsou HTML (&nbsp;).
@@ -16,6 +16,8 @@ export interface Demo {
   domena: string;
   obrazek: string;
   alt: string;
+  /** Hlavní barva dema – v přehlídce v úvodu jí za snímkem svítí záře (hex). */
+  zare: string;
   /** false = demo je připravené, ale ještě neběží na serveru – nikde se neukazuje. Po nasazení přepnout na true. */
   online: boolean;
 }
@@ -33,6 +35,7 @@ export const DEMA: Demo[] = [
     url: "https://krouzky-demo.webtitan.cz/a",
     domena: "krouzky-demo.webtitan.cz/a",
     obrazek: "demo-krouzky-a",
+    zare: "#35c9a5",
     alt: "Systém Rozvrh kroužků – běžící fotbal s docházkou, rozvrh dne podle míst a zpráva rodiče s omluvenkou (ukázková data)",
     online: true,
   },
@@ -44,6 +47,7 @@ export const DEMA: Demo[] = [
     url: "https://krouzky-demo.webtitan.cz/b",
     domena: "krouzky-demo.webtitan.cz/b",
     obrazek: "demo-krouzky-b",
+    zare: "#ff8f6b",
     alt: "Systém Platby a rodiče – dnešek v klubu, platby kroužků, tábory a uvolněné místo pro náhradníka (ukázková data)",
     online: true,
   },
@@ -55,6 +59,7 @@ export const DEMA: Demo[] = [
     url: "https://krouzky-demo.webtitan.cz/c",
     domena: "krouzky-demo.webtitan.cz/c",
     obrazek: "demo-krouzky-c",
+    zare: "#c6ec5a",
     alt: "Systém Letní tábory – mapa tábořiště se stany, přehled turnusu a nové přihlášky (ukázková data)",
     online: true,
   },
@@ -66,6 +71,7 @@ export const DEMA: Demo[] = [
     url: "https://autoservis-demo.webtitan.cz/",
     domena: "autoservis-demo.webtitan.cz",
     obrazek: "demo-autoservis",
+    zare: "#ffb13d",
     alt: "Systém pro autoservis Matice. – přehled dne v dílně, zvedáky, opravy ke schválení a přezouvání (ukázková data)",
     online: true,
   },
@@ -77,6 +83,7 @@ export const DEMA: Demo[] = [
     url: "https://svj-demo.webtitan.cz/",
     domena: "svj-demo.webtitan.cz",
     obrazek: "demo-svj",
+    zare: "#e8a85b",
     alt: "Systém pro SVJ Patro – přehled pro výbor: platby, plán oprav, úkoly na dnešek a revize (ukázková data)",
     online: true,
   },
@@ -88,6 +95,7 @@ export const DEMA: Demo[] = [
     url: "https://itsprava-demo.webtitan.cz/",
     domena: "itsprava-demo.webtitan.cz",
     obrazek: "demo-itsprava",
+    zare: "#4cc3ff",
     alt: "Systém pro správu IT školy – zdraví sítě, zařízení online, požadavky, zálohy a dostupnost služeb (ukázková data)",
     online: true,
   },
@@ -99,6 +107,7 @@ export const DEMA: Demo[] = [
     url: "https://penzion-demo.webtitan.cz/",
     domena: "penzion-demo.webtitan.cz",
     obrazek: "demo-penzion",
+    zare: "#ff7a45",
     alt: "Provozní systém pro penzion – dnešní příjezdy, zálohy k úhradě a upozornění (ukázková data)",
     online: true,
   },
@@ -106,10 +115,6 @@ export const DEMA: Demo[] = [
 
 /** Dema, která běží (jen ta se ukazují). */
 export const demaOnline = (ids?: string[]) => DEMA.filter((d) => d.online && (!ids || ids.includes(d.id)));
-
-/** Mozaika v úvodu: nejnovější běžící dema, z jedné domény jen jedno (ať úvod nezaberou tři systémy pro kroužky). */
-export const demaUvod = (pocet: number) =>
-  demaOnline().filter((d, i, all) => all.findIndex((x) => new URL(x.url).host === new URL(d.url).host) === i).slice(0, pocet);
 
 /** Krátký název systému pro odkaz: část titulku před pomlčkou („Letní tábory – …“ → „Letní tábory“). */
 export const nazevDema = (d: Demo) => d.titulek.split(" – ")[0];

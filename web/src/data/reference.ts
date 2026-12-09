@@ -13,8 +13,6 @@ export interface Reference {
   obrazek: string;
   /** Vyvinuto pro (agentura), viz ZADAVATELE. */
   pro?: keyof typeof ZADAVATELE;
-  /** Úvodní stránka: pro koho se zvýrazní ("app", "web" nebo "app web"). */
-  rel?: string;
   /** Velká karta. `demo` = živá ukázka, kterou si návštěvník může proklikat (tlačítko pod kartou, klikací náhled). */
   karta?: { domena: string; alt: string; w: number; h: number; stitek: string; titulek: string; zadani: string; reseni: string; prinos: string; technologie: string; demo?: { url: string; text: string } };
   /** Malý náhled. */
@@ -25,7 +23,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "dev-c-r-m",
     obrazek: "DevCRM.webp",
-    rel: "app",
     karta: {
       domena: "crm.webtitan.cz",
       alt: "Ukázka aplikace DevCRM – přehled poptávek z webu (ukázková data)",
@@ -44,7 +41,6 @@ export const REFERENCE: Reference[] = [
     id: "fitness-ural",
     obrazek: "FitnessUral.webp",
     pro: "vujo",
-    rel: "web",
     karta: {
       domena: "fitnessural.cz",
       alt: "Úvodní stránka webu Fitness URAL v Sokolově",
@@ -61,7 +57,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "bmp-konfigurator",
     obrazek: "BmpKonfigurator.webp",
-    rel: "app web",
     karta: {
       domena: "konfigurator-bmp.webtitan.cz",
       alt: "Ukázka 3D konfigurátoru kontejnerů pro BMP Bohemia",
@@ -79,7 +74,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "moje-bojovka",
     obrazek: "MojeBojovka.webp",
-    rel: "app web",
     karta: {
       domena: "mojevyprava.webtitan.cz",
       alt: "Ukázka webové aplikace Moje bojovka – bojovka na narozeniny na míru dítěte",
@@ -96,7 +90,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "e-podnikam",
     obrazek: "ePodnikam.webp",
-    rel: "app",
     karta: {
       domena: "ePodnikám – zakázky",
       alt: "Ukázka aplikace ePodnikám – přehled zakázek se stavy (ukázková data)",
@@ -115,7 +108,6 @@ export const REFERENCE: Reference[] = [
     id: "gprooms",
     obrazek: "Gprooms.webp",
     pro: "vujo",
-    rel: "web",
     karta: {
       domena: "GP Rooms – rezervace",
       alt: "Ukázka webu GP Rooms – rezervace ubytování a vstupenek na MotoGP v Brně",
@@ -132,7 +124,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "penzion-erp",
     obrazek: "PenzionErp.webp",
-    rel: "app",
     karta: {
       domena: "penzion-demo.webtitan.cz",
       alt: "Ukázka provozního systému pro penzion – dnešní příjezdy, zálohy a upozornění (ukázková data)",
@@ -150,7 +141,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "vb-porcelan",
     obrazek: "VbPorcelan.webp",
-    rel: "web",
     karta: {
       domena: "vb-porcelan.webtitan.cz",
       alt: "Ukázka e-shopu Bílé zlato – originální porcelán Villeroy & Boch",
@@ -168,7 +158,6 @@ export const REFERENCE: Reference[] = [
   {
     id: "dev-duck",
     obrazek: "DevDuck.webp",
-    rel: "web",
     karta: {
       domena: "Dev Duck &amp; crew",
       alt: "Ukázka webu Dev Duck & crew – 3D tištěné postavičky pro programátory",
@@ -192,7 +181,6 @@ export const REFERENCE: Reference[] = [
     id: "skripta-prokop",
     obrazek: "SkriptaProkop.webp",
     pro: "vujo",
-    rel: "app web",
     karta: {
       domena: "Skripta Prokop",
       alt: "Ukázka webu Skripta Prokop – středoškolská skripta",
@@ -215,7 +203,6 @@ export const REFERENCE: Reference[] = [
     id: "penzion-loket",
     obrazek: "PenzionLoket.webp",
     pro: "vujo",
-    rel: "web",
     nahled: {
       alt: "Web Penzion Ve Skále – ubytování pod hradem Loket",
       nazev: "Penzion Loket",
@@ -226,7 +213,6 @@ export const REFERENCE: Reference[] = [
     id: "kotelna55",
     obrazek: "Kotelna55.webp",
     pro: "vujo",
-    rel: "web",
     nahled: {
       alt: "Web Kotelna 55 – uskupení marketingových agentur",
       nazev: "Kotelna 55",
@@ -237,7 +223,6 @@ export const REFERENCE: Reference[] = [
     id: "g-ptents",
     obrazek: "GPtents.webp",
     pro: "vujo",
-    rel: "web",
     nahled: {
       alt: "E-shop GP Tents",
       nazev: "GP Tents",
@@ -248,7 +233,6 @@ export const REFERENCE: Reference[] = [
     id: "rybar-transport",
     obrazek: "RybarTransport.webp",
     pro: "vujo",
-    rel: "web",
     nahled: {
       alt: "Web autodopravy Rybar Transport",
       nazev: "Rybar Transport",
@@ -259,7 +243,6 @@ export const REFERENCE: Reference[] = [
     id: "firemni-balicek",
     obrazek: "FiremniBalicek.webp",
     pro: "vujo",
-    rel: "web",
     nahled: {
       alt: "E-shop Firemní balíček – dárkové balíčky pro firmy",
       nazev: "Firemní balíček",
@@ -270,7 +253,6 @@ export const REFERENCE: Reference[] = [
     id: "hostel-loket",
     obrazek: "HostelLoket.webp",
     pro: "vujo",
-    rel: "web",
     nahled: {
       alt: "Web Hostel Loket",
       nazev: "Hostel Loket",

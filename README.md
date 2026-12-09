@@ -19,7 +19,7 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 |---|---|
 | Ceny, názvy, popisy a ikony služeb – cena (`od`) se odtud propíše všude: stránky služeb, úvodní stránka, kalkulačka, časté otázky, články, 404, JSON-LD, patička, karty „Další služby“ a „Mohlo by vás zajímat“ (v textech `castka("web")`, v řetězcích `castkaText("web")`) | `web/src/data/sluzby.ts` |
 | Reference (velké karty Zadání / Řešení / Přínos a malé náhledy) | `web/src/data/reference.ts`; na stránce `<RefCase id="…" />`, `<RefThumb id="…" />` |
-| Ukázky: klikací dema (mozaika v úvodu, sekce „Ukázky“ na úvodní stránce, Vývoj aplikací, Správa IT) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts`; karty dem `web/src/components/Ukazky.astro` (styl `.show` v `base.css`), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
+| Ukázky: klikací dema (přehlídka v úvodu hlavní stránky, kotva `#ukazky`; velké karty na Vývoji aplikací a Správě IT) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts` (`zare` = barva záře za snímkem v přehlídce); přehlídka `web/src/components/Reel.astro` (styl `.reel` v `home.css`, přepínání v `home.js`), karty dem `web/src/components/Ukazky.astro` (styl `.show` v `base.css`), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
 | Časté otázky (jedna sada pro celý web; na stránce i v JSON-LD) | `web/src/data/otazky.ts`; stránka si je vybírá `otazky([...])` |
 | Články: kategorie, nadpis, popis, datum, doba čtení, související, výzva na konci (`cta`), okno při odchodu (`nabidka`) | `web/src/data/clanky.ts`; text článku v `web/src/pages/clanky/<slug>/index.astro` |
 | Telefon, e-mail, odkazy, IČO (v `.astro` stránkách vždy přes konstanty, ne napevno), štítek volné kapacity (`VOLNA_KAPACITA`) | `web/src/data/site.ts` |
@@ -81,7 +81,8 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 - Nahoře v souboru je `CONFIG`: `semId` (Sklik → Nástroje → Měřicí kód Seznamu), `gadsId` (`AW-…`) a štítky
   konverzí `gadsLead` / `gadsCheck` (`AW-…/…`), odhadované hodnoty poptávek v Kč. **Dokud jsou ID prázdná, soubor nedělá
   nic** – žádná lišta, nic se nenačítá.
-- S vyplněným ID se ukáže lišta „Povolit / Jen nezbytné“ (stejně výrazná tlačítka). Měřicí kód Seznamu (`sul.js`) ani
+- S vyplněným ID se ukáže lišta „Povolit / Jen nezbytné“ (stejně výrazná tlačítka): malý pruh vlevo dole s jednou
+  větou a odkazem na podrobnosti v ochraně údajů, aby nezakrýval úvod (na mobilu přes šířku, tlačítka pod textem). Měřicí kód Seznamu (`sul.js`) ani
   Google tag se **bez souhlasu nenačtou vůbec**. Volba platí rok, v patičce přibude „Nastavení cookies“.
 - Formuláře po úspěšném odeslání volají `window.wtConversion("lead" | "check")` → Sklik `SEM('track', 'Lead', {currency: 'CZK', value})`
   a Google Ads `conversion`. Posílá se jen to, že poptávka vznikla, nikdy obsah ani kontakt.
@@ -90,13 +91,14 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 ### Animace
 
 - Jen `opacity` / `transform` (bez přepočtu rozvržení), s `prefers-reduced-motion: reduce` se nic nehýbe a nic není schované.
-- Úvod (hlavní stránka `.hero .bento > .card`, podstránky `.sp-hero .card`) je vidět od prvního vykreslení a jen se
-  jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP).
+- Úvod (hlavní stránka `.hero-top > *` a přehlídka `.reel`, podstránky `.sp-hero .card`) je vidět od prvního vykreslení a jen se
+  jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP). Přepnutí dema v přehlídce snímek jen prolne
+  (Web Animations v `home.js`), první snímek se načítá hned (`fetchpriority=high`, preload v `index.astro`).
 - Mikrointerakce (stisk tlačítek, přejíždějící přepínače, zvýraznění formuláře po kliknutí) jsou ve sdílené vrstvě
   `assets/motion.css` a `motion.js` na všech stránkách.
 - Objevení při posouvání: hlavní stránka třída `.rv` (skrývá se jen s `html.js`), podstránky a články ji `lead.js`
   dává jen kartám pod prvním zobrazením; text článků se nehýbe. Sourozenci postupně (`--d`, nejvýš 280 ms).
-- Čísla 20+ a 23 v úvodu naběhnou, otázky se rozbalují plynule (`::details-content`, kde to prohlížeč umí),
+- Čísla 20+ a 23 v pruhu pod úvodem naběhnou, otázky se rozbalují plynule (`::details-content`, kde to prohlížeč umí),
   fajfka po odeslání se dokreslí, mezi stránkami krátké prolnutí (`@view-transition` v `motion.css`, hlavička zůstává na místě).
 - Lišta s tlačítkem na mobilu na podstránkách vyjede až pod úvodem (`.mbar.on`).
 

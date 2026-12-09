@@ -2,20 +2,17 @@
  * Podle skillu design-taste-frontend (references/motion.md).
  *
  * - Stisk na dotyku: iOS Safari ukáže :active (stisk tlačítka) jen tehdy, když stránka poslouchá touchstart.
- * - Přepínače role="tablist" (.seg, .tabs, .lb-tabs): bílá tableta vybrané volby k nové volbě přejede (240 ms,
+ * - Přepínače role="tablist" (.tabs, .lb-tabs, přehlídka dem .reel-tabs): bílá tableta vybrané volby k nové volbě přejede (240 ms,
  *   jen transform), místo aby přeskočila. Výběr dál řídí stránka (aria-selected), tady se jen sleduje.
  * - window.wtArrive(el): po kliknutí na výzvu, která stránku posune k formuláři, formulář po dojezdu jednou krátce
  *   zvýrazní okraj – je vidět, kam klik vedl. Volá ho stránka (src/scripts/home.js openContact, lead.js open).
- * - html.m-ready po prvním vykreslení: od té chvíle se animuje výměna textu v úvodu (aplikace / web), ne při načtení.
  * Při omezení pohybu tableta jen skočí na místo a zvýraznění se nepouští.
  */
 (() => {
   "use strict";
-  const html = document.documentElement;
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   document.addEventListener("touchstart", () => {}, { passive: true });
-  requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add("m-ready")));
 
   // ---------- přepínač s ukazatelem ----------
   function indicator(list) {
@@ -58,7 +55,7 @@
     new ResizeObserver(() => place(true)).observe(list);
     document.fonts && document.fonts.ready.then(() => place(true));
   }
-  document.querySelectorAll('.seg[role="tablist"], .tabs[role="tablist"], .lb-tabs[role="tablist"]').forEach(indicator);
+  document.querySelectorAll('.tabs[role="tablist"], .lb-tabs[role="tablist"], .reel-tabs[role="tablist"]').forEach(indicator);
 
   // ---------- zvýraznění formuláře po dojezdu ----------
   window.wtArrive = el => {

@@ -53,11 +53,11 @@
 }
 
 /* ---------- přepínače, volby a výběr dne: stisk ---------- */
-:is(.seg, .tabs, .lb-tabs) > [role="tab"] {
+:is(.tabs, .lb-tabs, .reel-tabs) > [role="tab"] {
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--m-in) var(--m-ease), color var(--m-slide) var(--m-ease), box-shadow var(--m-in) var(--m-ease), scale var(--m-out) var(--m-ease);
 }
-:is(.seg, .tabs, .lb-tabs) > [role="tab"]:active { scale: .97; transition-duration: var(--m-press); }
+:is(.tabs, .lb-tabs, .reel-tabs) > [role="tab"]:active { scale: .97; transition-duration: var(--m-press); }
 :is(.chips, .days) span {
   -webkit-tap-highlight-color: transparent;
   transition: border-color var(--m-in) var(--m-ease), background-color var(--m-in) var(--m-ease), color var(--m-in) var(--m-ease),
@@ -84,15 +84,6 @@ summary:active .pm { scale: .9; }
 }
 .m-ind.is-jump { transition: none; }
 
-/* ---------- výměna textu v úvodu (aplikace / web): nový text se rozsvítí za 200 ms ----------
-   Jen po načtení stránky (html.m-ready z motion.js), aby se úvod při prvním zobrazení neschovával. */
-@media (prefers-reduced-motion: no-preference) {
-  .m-ready #hero-copy [data-only] { transition: opacity 200ms var(--m-ease), translate 200ms var(--m-ease); }
-  @starting-style {
-    .m-ready #hero-copy [data-only] { opacity: 0; translate: 0 4px; }
-  }
-}
-
 /* ---------- po kliknutí na výzvu: formulář po dojezdu jednou krátce zvýrazní okraj (motion.js) ---------- */
 .m-arrive::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5;
@@ -109,7 +100,7 @@ summary:active .pm { scale: .9; }
 /* ---------- omezení pohybu ---------- */
 @media (prefers-reduced-motion: reduce) {
   .btn:is(:hover, :active), .lift:hover, .btn .arr, .link-cta .arr { transform: none !important; }
-  :is(.seg, .tabs, .lb-tabs) > [role="tab"]:active, :is(.chips, .days) label:active span, .svc-peek:active, summary:active .pm { scale: none !important; }
+  :is(.tabs, .lb-tabs, .reel-tabs) > [role="tab"]:active, :is(.chips, .days) label:active span, .svc-peek:active, summary:active .pm { scale: none !important; }
   .m-ind { transition: none !important; }
   .m-arrive::after { animation: none !important; display: none; }
   @view-transition { navigation: none; }

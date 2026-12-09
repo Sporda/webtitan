@@ -13,7 +13,7 @@
   const setErr = (input, msg) => L().setErr(input, msg);
   const emailOk = v => L().EMAIL_RE.test(v.trim());
 
-  // localStorage už při načtení stránky (obnovení přepínače a rozpracované poptávky), kdy lead.js ještě neběží
+  // localStorage už při načtení stránky (obnovení rozpracované poptávky), kdy lead.js ještě neběží
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
@@ -209,42 +209,73 @@
     });
   })();
 
-  // ---------- segment switch (app / web) ----------
-  const seg = (() => {
-    const btns = $$("[data-seg-btn]");
-    const LABEL = { app: "aplikace a systémy", web: "weby a e-shopy" };
-    let value = "app";
-    function apply(v, opts) {
-      opts = opts || {};
-      value = v === "web" ? "web" : "app";
-      btns.forEach(b => {
-        const on = b.dataset.segBtn === value;
-        b.setAttribute("aria-selected", String(on));
-        b.tabIndex = on ? 0 : -1;
-      });
-      $("#hero-copy").setAttribute("aria-labelledby", "seg-" + value);
-      $$("[data-only]").forEach(el => { el.hidden = el.dataset.only !== value; });
-      $$("[data-rel]").forEach(el => { el.classList.toggle("is-match", el.dataset.rel.split(" ").includes(value)); });
-      $("#seg-hint-label").textContent = LABEL[value];
-      const topic = $('input[name="bk_topic"][value="' + (value === "app" ? "Aplikace na míru" : "Web") + '"]');
-      if (topic && !opts.keepTopic) topic.checked = true;
-      store.set("wt7-seg", value);
-      if (!opts.silent) track("segment_switch", { segment: value });
+  // ---------- záložky (role="tablist"): přehlídka dem v úvodu a volba „proces / web“ u posouzení zdarma ----------
+  // Šipky (vodorovně i svisle), Home a End přepínají hned; panel záložky je v aria-controls. onSelect(tab) po přepnutí.
+  // Bílá tableta vybrané volby k nové přejede sama (assets/motion.js sleduje aria-selected).
+  function tabList(list, onSelect) {
+    const tabs = $$(':scope > [role="tab"]', list);
+    const panel = t => document.getElementById(t.getAttribute("aria-controls"));
+    const current = () => tabs.find(t => t.getAttribute("aria-selected") === "true") || tabs[0];
+    function select(t, kbd) {
+      if (t !== current()) {
+        tabs.forEach(b => {
+          const on = b === t;
+          b.setAttribute("aria-selected", String(on));
+          b.tabIndex = on ? 0 : -1;
+          panel(b).hidden = !on;
+        });
+        if (onSelect) onSelect(t);
+      }
+      if (kbd) t.focus();
     }
-    btns.forEach((b, i) => {
-      b.addEventListener("click", () => apply(b.dataset.segBtn));
-      b.addEventListener("keydown", e => {
-        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const STEP = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t, false));
+      t.addEventListener("keydown", e => {
+        const next = e.key in STEP ? tabs[(i + STEP[e.key] + tabs.length) % tabs.length]
+          : e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[tabs.length - 1] : null;
+        if (!next) return;
         e.preventDefault();
-        const next = btns[(i + 1) % btns.length];
-        apply(next.dataset.segBtn);
-        next.focus();
+        select(next, true);
       });
     });
-    const saved = store.get("wt7-seg");
-    apply(saved === "web" ? "web" : "app", { silent: true });
-    return { get value() { return value; } };
+    return { tabs, current, panel };
+  }
+  // přepnutý obsah se jen krátce rozsvítí (Web Animations; první zobrazení se nikdy neschovává)
+  const fadeIn = (el, dy) => {
+    if (!reduce && el.animate) el.animate([{ opacity: 0, transform: dy ? "translateY(" + dy + "px)" : "scale(1.012)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  };
+
+  // ---------- přehlídka dem v úvodu (components/Reel.astro) ----------
+  // Klik na systém přepne snímek, adresu v liště, popis a barvu záře (--zare). Snímky ostatních dem jsou schované
+  // (loading="lazy" → nestahují se); začnou se stahovat při najetí na jejich název a na počítači po načtení stránky v klidu.
+  (() => {
+    const reel = $(".reel");
+    if (!reel) return;
+    const url = $(".reel-url", reel);
+    const shot = t => $('.reel-shot[data-reel="' + t.dataset.reel + '"]', reel);
+    const warm = t => { const img = $("img", shot(t)); if (img && img.loading !== "eager") img.loading = "eager"; };
+    const { tabs, panel } = tabList($(".reel-tabs", reel), t => {
+      $$(".reel-shot", reel).forEach(s => { s.hidden = s !== shot(t); });
+      url.textContent = t.dataset.url;
+      reel.style.setProperty("--zare", t.dataset.zare);
+      fadeIn(shot(t));
+      fadeIn(panel(t), 6);
+      track("reel_select", { demo: t.dataset.reel });
+    });
+    tabs.forEach(t => {
+      t.addEventListener("pointerenter", () => warm(t));
+      t.addEventListener("focus", () => warm(t));
+    });
+    const big = window.matchMedia("(min-width: 1081px)").matches && !navigator.connection?.saveData;
+    if (big) addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => tabs.forEach(warm)), { once: true });
   })();
+
+  // ---------- volba posouzení zdarma: proces / tabulka, nebo web (sekce #kontrola a okno při odchodu) ----------
+  $$(".lm-pick").forEach(list => tabList(list, t => {
+    fadeIn(document.getElementById(t.getAttribute("aria-controls")), 6);
+    track("leadmagnet_pick", { kind: t.id.endsWith("web") ? "web" : "app" });
+  }));
 
   // ---------- call booking ----------
   const booking = (() => {
@@ -314,7 +345,6 @@
         "Forma: " + radio("bk_mode"),
         "Téma: " + (radio("bk_topic") || "neuvedeno"),
         "Telefon: " + (val("bk-phone") || "neuvedeno"),
-        "Zájem (přepínač na webu): " + (seg.value === "app" ? "aplikace / systém" : "web / e-shop"),
         "",
         "Poznámka:",
         val("bk-note") || "(bez poznámky)"
@@ -346,7 +376,7 @@
       status.textContent = "Odesílám žádost o hovor…";
       const day = dayObj(radio("bk_day"));
       const time = radio("bk_time");
-      const props = { day: radio("bk_day"), time, mode: radio("bk_mode"), segment: seg.value };
+      const props = { day: radio("bk_day"), time, mode: radio("bk_mode") };
       try {
         await L().sendLead("hovor", form, { name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim(), message: summary() });
         track("call_request", Object.assign({ status: "ok" }, props));
@@ -603,8 +633,7 @@
       scrollToEl($("#contact-card"));
       booking.focusStart();
     } else {
-      let type = opts.type;
-      if (!type && opts.fromSeg && !qf.restored && seg.value === "app") type = "Aplikace na míru";
+      const type = opts.type;
       scrollToEl($("#contact-card"));
       qf.open({ type, message: opts.message });
       if (type) track("quickpick_select", { type, location: opts.loc || "page" });
@@ -617,7 +646,7 @@
     e.preventDefault();
     const dlg = $("#exit-dlg");
     if (dlg.open && el.closest("#exit-dlg")) dlg.close();
-    openContact(el.dataset.open, { day: el.dataset.day, type: el.dataset.type, loc: el.dataset.cta, fromSeg: !el.dataset.type });
+    openContact(el.dataset.open, { day: el.dataset.day, type: el.dataset.type, loc: el.dataset.cta });
   });
 
   // ---------- návrhy vzhledu: větší náhled v okně ----------
@@ -728,22 +757,18 @@
   }));
 
   // ---------- okno při odchodu – kdy se ukáže, řeší lead.js (wtLead.exitIntent) ----------
-  // Nabídka se řídí přepínačem aplikace / web; okno se neukáže, když je na obrazovce kontaktní sekce.
+  // Okno nabízí obě posouzení (volba „proces / web“ uvnitř); neukáže se, když je na obrazovce kontaktní sekce.
   onLead(() => {
     const dlg = $("#exit-dlg");
     let contactIn = false;
     new IntersectionObserver(([e]) => { contactIn = e.isIntersecting; }, { threshold: 0 }).observe($("#kontakt"));
     L().exitIntent(dlg, {
       paused: () => contactIn,
-      prepare() { dlg.setAttribute("aria-labelledby", seg.value === "app" ? "exit-t-app" : "exit-t"); },
       onShow(trigger, desktop) {
-        if (desktop) {
-          const field = $(seg.value === "app" ? "#lm-text-x" : "#lm-url-x");
-          if (field) field.focus();
-        }
+        if (desktop) $('[role="tabpanel"]:not([hidden]) :is(textarea, input:not([type="hidden"], [tabindex="-1"]))', dlg)?.focus();
         ui.dlgOpen = true;
         ui.updateBar();
-        track("exit_intent_shown", { trigger, segment: seg.value });
+        track("exit_intent_shown", { trigger });
       },
       onClose() { ui.dlgOpen = false; ui.updateBar(); }
     });

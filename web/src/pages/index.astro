@@ -9,9 +9,9 @@ import { PHONE, PHONE_SHORT, EMAIL, LINKEDIN, GITHUB, VOLNA_KAPACITA } from "../
 import RefCase from "../components/RefCase.astro";
 import RefThumb from "../components/RefThumb.astro";
 import OthersCard from "../components/OthersCard.astro";
-import Ukazky from "../components/Ukazky.astro";
-import { ZADAVATELE, reference } from "../data/reference";
-import { NAVRHY, demaOnline, demaSady, demaUvod, nazevDema } from "../data/ukazky";
+import Reel from "../components/Reel.astro";
+import { ZADAVATELE } from "../data/reference";
+import { NAVRHY, demaOnline, demaSady, nazevDema } from "../data/ukazky";
 import Base from "../layouts/Base.astro";
 import Sprite from "../components/Sprite.astro";
 import Nav from "../components/Nav.astro";
@@ -30,14 +30,9 @@ const KLIENTI = ["Fitness Ural", "GP Rooms", "Hostel Loket", "Penzion Loket", "S
 const faq = otazky(["jak-probiha-15min-hovor", "kde-pusobite-muzeme-potkat", "kolik-bude-stat", "delate-mobilni-aplikace", "nemam-presne-zadani-vadi", "jak-dlouho-trva", "komu-patri-aplikace-web", "umite-prevzit-data-excelu", "budu-si-moci-web", "napojite-ucetnictvi-platby-nebo", "postarate-hosting-provoz", "co-stane-po-odeslani"]);
 const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#faq", ...faqLd(faq) });
 
-/** Mozaika v úvodu: 4 nejnovější dema (z jedné domény jedno), u přepínače „web / e-shop“ weby a e-shopy (obrázek a popis z data/reference.ts). */
-const heroDema = demaUvod(4);
-const heroWeby = [
-  { id: "vb-porcelan", stitek: "E-shop s&nbsp;porcelánem", url: "https://vb-porcelan.webtitan.cz/" },
-  { id: "fitness-ural", stitek: "Web fitness centra", url: "https://www.fitnessural.cz/" },
-  { id: "dev-duck", stitek: "Web vlastní značky", url: "https://devduck.webtitan.cz/" },
-  { id: "bmp-konfigurator", stitek: "3D konfigurátor", url: "https://konfigurator-bmp.webtitan.cz/" },
-].map((w) => { const r = reference(w.id); return { ...w, obrazek: r.obrazek, alt: r.karta?.alt ?? "" }; });
+/** První demo přehlídky v úvodu (components/Reel.astro) – jeho snímek je největší obrázek první obrazovky, proto preload. */
+const uvodniDemo = demaOnline()[0];
+const uvodniSnimek = (w: number) => `/assets/ukazky/${uvodniDemo.obrazek}-${w}.webp`;
 /** Odkazy „Hotový systém“ u sady návrhů – jen na dema, která běží. Víc systémů → odkaz s názvem každého. */
 const hotoveSystemy = (ids: string[]) => {
   const dema = demaOnline(ids);
@@ -54,103 +49,58 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   css={homeCss}
   jsonLd={jsonLd}
 >
-<link slot="head" rel="preload" as="image" href="/assets/jan-cut.webp" imagesrcset="/assets/jan-cut-400.webp 400w, /assets/jan-cut.webp 800w" imagesizes="(max-width: 1040px) 90vw, 400px" type="image/webp" fetchpriority="high">
+<link slot="head" rel="preload" as="image" href={uvodniSnimek(1600)} imagesrcset={`${uvodniSnimek(800)} 800w, ${uvodniSnimek(1600)} 1600w`} imagesizes="(max-width: 1080px) calc(100vw - 32px), 790px" type="image/webp" fetchpriority="high">
 <Sprite variant="home" />
 
 <Nav variant="home" />
 
 <main>
-  <!-- ================= HERO ================= -->
+  <!-- ================= HERO: kdo jsem, co dělám, a hned přehlídka posledních dem (components/Reel.astro) ================= -->
   <section class="hero" id="hero">
-    <div class="bg-blob b1" aria-hidden="true"></div>
-    <div class="bg-blob b2" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="bento">
-        <div class="card intro">
-          <div>
-            <div class="seg" role="tablist" aria-label="Co potřebujete">
-              <button type="button" role="tab" id="seg-app" data-seg-btn="app" aria-selected="true" aria-controls="hero-copy" tabindex="0"><svg><use href="#i-app"/></svg><span class="l-long">Potřebuji aplikaci / systém</span><span class="l-short">Aplikace / systém</span></button>
-              <button type="button" role="tab" id="seg-web" data-seg-btn="web" aria-selected="false" aria-controls="hero-copy" tabindex="-1"><svg><use href="#i-web"/></svg><span class="l-long">Potřebuji web / e-shop</span><span class="l-short">Web / e-shop</span></button>
-            </div>
-            <div id="hero-copy" role="tabpanel" aria-labelledby="seg-app" aria-live="polite">
-              <h1>
-                <span data-only="app">Z&nbsp;Excelu, e-mailů a&nbsp;papírků do <span class="gt">jedné přehledné aplikace</span>.</span>
-                <span data-only="web" hidden>Web nebo <span class="nw">e-shop</span>, který vám <span class="gt">přivede zákazníky</span>.</span>
-              </h1>
-              <p class="lead" data-only="app">Zakázky, termíny, zákazníci i&nbsp;rezervace na jednom místě. Navrhnu a&nbsp;postavím systém přesně podle toho, jak vaše firma pracuje – a&nbsp;postarám se, aby spolehlivě běžel.</p>
-              <p class="lead" data-only="web" hidden>Postavím vám rychlý a&nbsp;přehledný web nebo e-shop přesně podle toho, jak vaše firma funguje. Bez agentury, bez zbytečných schůzek – s&nbsp;jedním člověkem, který to celé udělá a&nbsp;zvedne telefon.</p>
-              <ul class="checks" data-only="app">
-                <li><span class="tick"><svg><use href="#i-check"/></svg></span>Pevná cena předem – co si odsouhlasíme, to platí</li>
-                <li><span class="tick"><svg><use href="#i-check"/></svg></span>Začnete v&nbsp;malém, rozšíříte, až to bude dávat smysl</li>
-                <li><span class="tick"><svg><use href="#i-check"/></svg></span>Aplikace, kód i&nbsp;data patří vám</li>
-              </ul>
-              <ul class="checks" data-only="web" hidden>
-                <li><span class="tick"><svg><use href="#i-check"/></svg></span>Pevná cena předem – co si odsouhlasíme, to platí</li>
-                <li><span class="tick"><svg><use href="#i-check"/></svg></span>Konzultace a&nbsp;návrh řešení zdarma a&nbsp;nezávazně</li>
-                <li><span class="tick"><svg><use href="#i-check"/></svg></span>Jednáte přímo se mnou – od prvního hovoru po spuštění</li>
-              </ul>
-              <p class="anchor" data-only="app"><span>Aplikace na míru</span><b>od <Fragment set:html={castka("app")} /></b><span>jednorázově, bez licencí za uživatele</span></p>
-              <p class="anchor" data-only="web" hidden><span class="pair"><span>Web</span><b>od <Fragment set:html={castka("web")} /></b></span><i>·</i><span class="pair"><span>E-shop</span><b>od <Fragment set:html={castka("shop")} /></b></span></p>
-            </div>
-          </div>
-          <div>
+      <div class="hero-top">
+        <p class="hero-who">
+          <span class="avatar sm" role="img" aria-label="Jan Šporek"></span>
+          <span><b>Jan Šporek</b> · vývojář na volné noze, Sokolov</span>
+          {VOLNA_KAPACITA && <span class="cap-badge">{VOLNA_KAPACITA}</span>}
+        </p>
+        <h1>Aplikace, weby a&nbsp;e-shopy na&nbsp;míru. <span class="gt">Hezčí, než čekáte.</span></h1>
+        <div class="hero-row">
+          <p class="lead">Systém pro dílnu, rezervace pro penzion nebo e-shop – všechno navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena předem: aplikace od&nbsp;<Fragment set:html={castka("app")} />, web od&nbsp;<Fragment set:html={castka("web")} />.</p>
+          <div class="hero-act">
             <div class="dual">
               <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
               <a href="#kontakt" class="btn btn-line" data-open="form" data-cta="hero_form">Poslat poptávku <span class="arr">→</span></a>
             </div>
             <p class="micro">
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Ozvu se do 24 hodin (v&nbsp;pracovní dny)</span>
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Karlovarský a&nbsp;Plzeňský kraj – i&nbsp;osobně</span>
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg>Volejte rovnou: <a href={`tel:${PHONE}`} data-cta="hero_tel" set:html={PHONE_SHORT}></a></span>
-              {VOLNA_KAPACITA && <span class="cap-badge">{VOLNA_KAPACITA}</span>}
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Ozvu se do 24 hodin v&nbsp;pracovní dny</span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Karlovarský a&nbsp;Plzeňský kraj</span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><a href={`tel:${PHONE}`} data-cta="hero_tel" set:html={PHONE_SHORT}></a></span>
             </p>
           </div>
         </div>
+      </div>
+      <Reel />
+    </div>
+  </section>
 
-        <div class="card photo">
-          <img src="/assets/jan-cut.webp" srcset="/assets/jan-cut-400.webp 400w, /assets/jan-cut.webp 800w" sizes="(max-width: 1040px) 90vw, 400px" alt="Jan Šporek" width="800" height="720" fetchpriority="high">
-          <p class="pnote">„Napište mi pár vět o&nbsp;tom, co potřebujete. Ozvu se vám osobně – žádné call centrum ani chatbot.“<b>— Jan</b></p>
-          <div class="who">
-            <div><b>Jan Šporek</b><span>20+ let praxe · 23 realizovaných projektů</span></div>
-            <a class="icon-btn" href={LINKEDIN} target="_blank" rel="noopener" aria-label="LinkedIn">
-              <svg viewBox="0 0 24 24"><use href="#i-in"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="card works">
-          <div class="works-head">
-            <b data-only="app">Proklikejte si, co stavím</b>
-            <b data-only="web" hidden>Weby, které jsem postavil</b>
-            <span data-only="app">živá dema, bez registrace</span>
-          </div>
-          <ul class="works-grid" data-only="app">
-            {heroDema.map((d) => (
-              <li><a href={d.url} target="_blank" rel="noopener" data-cta={`hero_work_${d.id}`} aria-label={`${tag(d.obor)} – otevřít demo (nové okno)`}><img src={`/assets/ukazky/${d.obrazek}-800.webp`} alt="" width="800" height="500" decoding="async" fetchpriority="low"><span set:html={d.obor} /></a></li>
-            ))}
-          </ul>
-          <ul class="works-grid" data-only="web" hidden>
-            {heroWeby.map((w) => (
-              <li><a href={w.url} target="_blank" rel="noopener" data-cta={`hero_web_${w.id}`} aria-label={`${tag(w.stitek)} – otevřít (nové okno)`}><img src={`/assets/projects/${w.obrazek}`} alt="" width="800" height="400" loading="lazy" decoding="async"><span set:html={w.stitek} /></a></li>
-            ))}
-          </ul>
-          <a href="#ukazky" class="link-cta" data-only="app" data-cta="hero_works_all">Všechny ukázky a&nbsp;návrhy vzhledu <span class="arr" aria-hidden="true">↓</span></a>
-          <a href="#reference" class="link-cta" data-only="web" hidden data-cta="hero_webs_all">Všechny reference <span class="arr" aria-hidden="true">↓</span></a>
-        </div>
-
-        <div class="card stat lift">
+  <!-- ================= ČÍSLA A KLIENTI ================= -->
+  <section class="proof" aria-label="Praxe a klienti">
+    <div class="wrap">
+      <div class="bento">
+        <div class="card stat">
           <div class="stat-top"><b class="gt">20+</b><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></span></div>
           <span>let praxe – weby stavím od roku 2006</span>
         </div>
-        <div class="card stat lift">
+        <div class="card stat">
           <div class="stat-top"><b class="gt">23</b><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></span></div>
           <span>realizovaných aplikací, webů a&nbsp;e-shopů</span>
         </div>
-        <div class="card stat lift">
+        <div class="card stat">
           <div class="stat-top"><b class="gt">24&nbsp;h</b><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></span></div>
           <span>do odpovědi na poptávku (v&nbsp;pracovní dny)</span>
         </div>
-        <div class="card stat lift">
+        <div class="card stat">
           <div class="stat-top"><b class="gt">1</b><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span></div>
           <span>člověk od návrhu přes vývoj po provoz</span>
         </div>
@@ -166,17 +116,6 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <span class="clients-pro">Část zakázek vznikla pro <a href={ZADAVATELE.vujo.url} target="_blank" rel="noopener">{ZADAVATELE.vujo.nazev}</a></span>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ================= UKÁZKY: klikací dema (data/ukazky.ts) ================= -->
-  <section class="sec" id="ukazky">
-    <div class="wrap">
-      <div class="head">
-        <div><span class="kicker gt">Ukázky</span><h2>Systémy, které si můžete proklikat</h2></div>
-        <p>Každé demo běží naostro s&nbsp;vymyšlenými daty. Bez registrace – klikejte na všechno, nic nerozbijete.</p>
-      </div>
-      <Ukazky track="ukazky" />
     </div>
   </section>
 
@@ -462,7 +401,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     <div class="wrap">
       <div class="head rv">
         <div><span class="kicker gt">Reference</span><h2>Reference – jak to vypadá v&nbsp;praxi</h2></div>
-        <p class="seg-hint" aria-live="polite">Zvýrazňuji ukázky pro: <b id="seg-hint-label">aplikace a&nbsp;systémy</b></p>
+        <p>Aplikace, weby i&nbsp;e-shopy pro skutečné firmy: co potřebovaly, co jsem postavil a&nbsp;co jim to přineslo.</p>
       </div>
       <div class="cases">
         <RefCase id="dev-c-r-m" home />
@@ -493,88 +432,78 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     </div>
   </section>
 
-  <!-- ================= LEAD MAGNET (segment-aware) ================= -->
+  <!-- ================= POSOUZENÍ ZDARMA: proces / tabulka, nebo web (volba ve formuláři, home.js „volba posouzení“) ================= -->
   <section class="sec" id="kontrola">
     <div class="wrap">
-      <div class="card lm rv" data-only="web" hidden>
+      <div class="card lm rv">
         <div class="lm-copy">
           <span class="free">Zdarma · bez závazků</span>
           <span class="kicker gt" style="display:block">Ještě se nechcete rozhodovat?</span>
-          <h2>Bezplatná kontrola vašeho webu</h2>
-          <p class="lead">Pošlete mi odkaz na svůj web a&nbsp;do 2 pracovních dnů vám zdarma pošlu 5 konkrétních věcí, které vám berou poptávky.</p>
-          <ul class="lm-list">
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Rychlost a&nbsp;zobrazení na mobilu</li>
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Srozumitelnost nabídky a&nbsp;cen</li>
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Cesta k&nbsp;poptávce – kontakty, formuláře, výzvy</li>
-          </ul>
-        </div>
-        <div class="lm-box">
-          <h3>Pošlete mi odkaz</h3>
-          <p>Výsledek dostanete e-mailem, srozumitelně a&nbsp;bez technického žargonu.</p>
-          <form class="lm-form" data-kind="web" data-source="section" novalidate>
-            <Honeypot id="hp-lm-web" />
-            <div class="lm-fields">
-              <div class="fld">
-                <label for="lm-url-s">Adresa vašeho webu *</label>
-                <input id="lm-url-s" name="url" type="text" inputmode="url" autocomplete="url" placeholder="www.vasefirma.cz" aria-describedby="e-lm-url-s" required>
-                <p class="err-msg" id="e-lm-url-s"></p>
-              </div>
-              <div class="fld">
-                <label for="lm-email-s">Kam vám pošlu výsledek? *</label>
-                <input id="lm-email-s" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-s" required>
-                <p class="err-msg" id="e-lm-email-s"></p>
-              </div>
-              <button class="btn btn-grad" type="submit" data-cta="lm_web"><span class="lbl">Chci kontrolu zdarma</span> <span class="arr">→</span></button>
-              <p class="lm-note">E-mail použiji jen k&nbsp;zaslání výsledku.</p>
-              <Consent />
-            </div>
-            <div class="lm-done" hidden tabindex="-1">
-              <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
-              <div><b>Děkuji, mám to!</b><p>Do 2 pracovních dnů vám pošlu 5 tipů pro <span class="lm-site"></span>.</p></div>
-            </div>
-            <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete mi žádost e-mailem – všechno je předvyplněné." mailtoClass="lm-mailto" />
-          </form>
-        </div>
-      </div>
-
-      <div class="card lm rv" data-only="app">
-        <div class="lm-copy">
-          <span class="free">Zdarma · bez závazků</span>
-          <span class="kicker gt" style="display:block">Ještě se nechcete rozhodovat?</span>
-          <h2>Pošlete mi svou tabulku nebo popis procesu</h2>
-          <p class="lead">Zdarma vám řeknu, jestli a&nbsp;jak se dá převést do aplikace a&nbsp;kolik by to zhruba stálo. Stačí pár vět nebo odkaz na tabulku.</p>
+          <h2>Posoudím vám zdarma web nebo tabulku</h2>
+          <p class="lead">Pošlete mi odkaz na svůj web, nebo popište, jak dnes pracujete s&nbsp;tabulkami a&nbsp;e-maily. Do 2 pracovních dnů vám napíšu, co bych zlepšil a&nbsp;kolik by to zhruba stálo.</p>
           <ul class="lm-list">
             <li><span class="tick"><svg><use href="#i-check"/></svg></span>Odpověď do 2 pracovních dnů</li>
             <li><span class="tick"><svg><use href="#i-check"/></svg></span>Zdarma, bez závazku a&nbsp;bez obchodních telefonátů</li>
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Fotku tabulky z&nbsp;mobilu můžete poslat e-mailem</li>
+            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Srozumitelně, bez technického žargonu</li>
           </ul>
         </div>
         <div class="lm-box">
-          <h3>Bezplatné posouzení procesu</h3>
-          <p>Do 2 pracovních dnů vám napíšu, jestli a&nbsp;jak se to dá zjednodušit.</p>
-          <form class="lm-form" data-kind="app" data-source="section" novalidate>
-            <Honeypot id="hp-lm-app" />
-            <div class="lm-fields">
-              <div class="fld">
-                <label for="lm-text-s">Popište proces nebo vložte odkaz na tabulku *</label>
-                <textarea id="lm-text-s" name="text" rows="4" placeholder="Např. zakázky vedeme v Excelu, termíny v diáři a každý pátek všechno ručně přepisujeme do plánu…" aria-describedby="e-lm-text-s" required></textarea>
-                <p class="err-msg" id="e-lm-text-s"></p>
+          <div class="tabs lm-pick" role="tablist" aria-label="Co mám posoudit">
+            <button type="button" role="tab" id="lmt-app" aria-controls="lmp-app" aria-selected="true" tabindex="0"><svg><use href="#i-app"/></svg>Proces nebo tabulku</button>
+            <button type="button" role="tab" id="lmt-web" aria-controls="lmp-web" aria-selected="false" tabindex="-1"><svg><use href="#i-web"/></svg>Web nebo e-shop</button>
+          </div>
+          <div role="tabpanel" id="lmp-app" aria-labelledby="lmt-app">
+            <p>Napíšu vám, jestli a&nbsp;jak se to dá převést do aplikace a&nbsp;kolik by to zhruba stálo. Fotku tabulky můžete poslat i&nbsp;e-mailem.</p>
+            <form class="lm-form" data-kind="app" data-source="section" novalidate>
+              <Honeypot id="hp-lm-app" />
+              <div class="lm-fields">
+                <div class="fld">
+                  <label for="lm-text-s">Popište proces nebo vložte odkaz na tabulku *</label>
+                  <textarea id="lm-text-s" name="text" rows="4" placeholder="Např. zakázky vedeme v Excelu, termíny v diáři a každý pátek všechno ručně přepisujeme do plánu…" aria-describedby="e-lm-text-s" required></textarea>
+                  <p class="err-msg" id="e-lm-text-s"></p>
+                </div>
+                <div class="fld">
+                  <label for="lm-email-a">Kam vám pošlu posouzení? *</label>
+                  <input id="lm-email-a" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-a" required>
+                  <p class="err-msg" id="e-lm-email-a"></p>
+                </div>
+                <button class="btn btn-grad" type="submit" data-cta="lm_app"><span class="lbl">Chci posouzení zdarma</span> <span class="arr">→</span></button>
+                <p class="lm-note"><a href={`mailto:${EMAIL}?subject=Tabulka%20k%20posouzen%C3%AD`} data-cta="lm_app_mail">Raději pošlete soubor e-mailem</a></p>
+                <Consent />
               </div>
-              <div class="fld">
-                <label for="lm-email-a">Kam vám pošlu posouzení? *</label>
-                <input id="lm-email-a" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-a" required>
-                <p class="err-msg" id="e-lm-email-a"></p>
+              <div class="lm-done" hidden tabindex="-1">
+                <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
+                <div><b>Díky, mám to u&nbsp;sebe.</b><p>Do 2 pracovních dnů vám napíšu, jestli a&nbsp;jak se dá váš proces zjednodušit.</p></div>
               </div>
-              <button class="btn btn-grad" type="submit" data-cta="lm_app"><span class="lbl">Chci posouzení zdarma</span> <span class="arr">→</span></button>
-              <p class="lm-note"><a href={`mailto:${EMAIL}?subject=Tabulka%20k%20posouzen%C3%AD`} data-cta="lm_app_mail">Raději pošlete soubor e-mailem</a></p>
-              <Consent />
-            </div>
-            <div class="lm-done" hidden tabindex="-1">
-              <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
-              <div><b>Díky, mám to u&nbsp;sebe.</b><p>Do 2 pracovních dnů vám napíšu, jestli a&nbsp;jak se dá váš proces zjednodušit.</p></div>
-            </div>
-            <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete to prosím e-mailem – text jsem vám připravil." mailtoClass="lm-mailto" />
-          </form>
+              <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete to prosím e-mailem – text jsem vám připravil." mailtoClass="lm-mailto" />
+            </form>
+          </div>
+          <div role="tabpanel" id="lmp-web" aria-labelledby="lmt-web" hidden>
+            <p>Pošlu vám 5 konkrétních věcí, které vám na webu berou poptávky: rychlost, mobil, srozumitelnost nabídky a&nbsp;cesta k&nbsp;poptávce.</p>
+            <form class="lm-form" data-kind="web" data-source="section" novalidate>
+              <Honeypot id="hp-lm-web" />
+              <div class="lm-fields">
+                <div class="fld">
+                  <label for="lm-url-s">Adresa vašeho webu *</label>
+                  <input id="lm-url-s" name="url" type="text" inputmode="url" autocomplete="url" placeholder="www.vasefirma.cz" aria-describedby="e-lm-url-s" required>
+                  <p class="err-msg" id="e-lm-url-s"></p>
+                </div>
+                <div class="fld">
+                  <label for="lm-email-s">Kam vám pošlu výsledek? *</label>
+                  <input id="lm-email-s" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-s" required>
+                  <p class="err-msg" id="e-lm-email-s"></p>
+                </div>
+                <button class="btn btn-grad" type="submit" data-cta="lm_web"><span class="lbl">Chci kontrolu zdarma</span> <span class="arr">→</span></button>
+                <p class="lm-note">E-mail použiji jen k&nbsp;zaslání výsledku.</p>
+                <Consent />
+              </div>
+              <div class="lm-done" hidden tabindex="-1">
+                <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
+                <div><b>Děkuji, mám to!</b><p>Do 2 pracovních dnů vám pošlu 5 tipů pro <span class="lm-site"></span>.</p></div>
+              </div>
+              <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete mi žádost e-mailem – všechno je předvyplněné." mailtoClass="lm-mailto" />
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -845,7 +774,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
               <div class="bk-q">
                 <p class="qf-label" id="bl-topic">O&nbsp;čem si promluvíme? <em>(nepovinné)</em></p>
                 <div class="chips" role="radiogroup" aria-labelledby="bl-topic">
-                  <label><input type="radio" name="bk_topic" value="Aplikace na míru" checked><span>Aplikace / systém</span></label>
+                  <label><input type="radio" name="bk_topic" value="Aplikace na míru"><span>Aplikace / systém</span></label>
                   <label><input type="radio" name="bk_topic" value="Mobilní aplikace"><span>Mobilní aplikace</span></label>
                   <label><input type="radio" name="bk_topic" value="Web"><span>Web</span></label>
                   <label><input type="radio" name="bk_topic" value="E-shop"><span>E-shop</span></label>
@@ -1073,61 +1002,62 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
 <dialog class="exit" id="exit-dlg" aria-labelledby="exit-t">
   <div class="exit-in">
     <button type="button" class="exit-x" data-close aria-label="Zavřít">✕</button>
-    <div class="exit-v" data-only="app">
     <span class="kicker gt">Než odejdete</span>
-    <h2 id="exit-t-app">Vyplatí se vám aplikace? Řeknu vám to zdarma</h2>
-    <p>Popište v&nbsp;pár větách, jak dnes pracujete, nebo vložte odkaz na tabulku. Do 2 pracovních dnů vám napíšu, jestli a&nbsp;jak se to dá zjednodušit a&nbsp;kolik by to zhruba stálo.</p>
-    <form class="lm-form" data-kind="app" data-source="exit" novalidate>
-      <Honeypot id="hp-lm-exit-a" />
-      <div class="lm-fields">
-        <div class="fld wide">
-          <label for="lm-text-x">Co dnes řešíte? *</label>
-          <textarea id="lm-text-x" name="text" rows="3" placeholder="Např. zakázky vedeme v&nbsp;Excelu a&nbsp;každý pátek je ručně přepisujeme do plánu…" aria-describedby="e-lm-text-x" required></textarea>
-          <p class="err-msg" id="e-lm-text-x"></p>
-        </div>
-        <div class="fld">
-          <label for="lm-email-xa">Kam vám pošlu posouzení? *</label>
-          <input id="lm-email-xa" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-xa" required>
-          <p class="err-msg" id="e-lm-email-xa"></p>
-        </div>
-        <button class="btn btn-grad" type="submit" data-cta="exit_lm_app"><span class="lbl">Chci posouzení zdarma</span> <span class="arr">→</span></button>
-        <p class="lm-note" style="width:100%">Zdarma, bez závazku a&nbsp;bez obchodních telefonátů.</p>
-        <Consent />
-      </div>
-      <div class="lm-done" hidden tabindex="-1">
-        <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
-        <div><b>Díky, mám to u&nbsp;sebe.</b><p>Do 2 pracovních dnů vám napíšu, jestli a&nbsp;jak se dá váš proces zjednodušit.</p></div>
-      </div>
-      <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete mi to prosím e-mailem – text jsem vám připravil." mailtoClass="lm-mailto" />
-    </form>
+    <h2 id="exit-t">Posoudím vám zdarma web nebo tabulku</h2>
+    <p>Do 2 pracovních dnů vám napíšu, co bych zlepšil a&nbsp;kolik by to zhruba stálo. Zdarma, bez závazku a&nbsp;bez obchodních telefonátů.</p>
+    <div class="tabs lm-pick" role="tablist" aria-label="Co mám posoudit">
+      <button type="button" role="tab" id="xt-app" aria-controls="xp-app" aria-selected="true" tabindex="0"><svg><use href="#i-app"/></svg>Proces nebo tabulku</button>
+      <button type="button" role="tab" id="xt-web" aria-controls="xp-web" aria-selected="false" tabindex="-1"><svg><use href="#i-web"/></svg>Web nebo e-shop</button>
     </div>
-    <div class="exit-v" data-only="web" hidden>
-    <span class="kicker gt">Než odejdete</span>
-    <h2 id="exit-t">Chcete zdarma zkontrolovat svůj web?</h2>
-    <p>Pošlete mi odkaz a&nbsp;do 2 pracovních dnů vám zdarma pošlu 5 konkrétních věcí, které vám berou poptávky.</p>
-    <form class="lm-form" data-kind="web" data-source="exit" novalidate>
-      <Honeypot id="hp-lm-exit" />
-      <div class="lm-fields">
-        <div class="fld">
-          <label for="lm-url-x">Adresa vašeho webu *</label>
-          <input id="lm-url-x" name="url" type="text" inputmode="url" autocomplete="url" placeholder="www.vasefirma.cz" aria-describedby="e-lm-url-x" required>
-          <p class="err-msg" id="e-lm-url-x"></p>
+    <div role="tabpanel" id="xp-app" aria-labelledby="xt-app">
+      <form class="lm-form" data-kind="app" data-source="exit" novalidate>
+        <Honeypot id="hp-lm-exit-a" />
+        <div class="lm-fields">
+          <div class="fld wide">
+            <label for="lm-text-x">Co dnes řešíte? *</label>
+            <textarea id="lm-text-x" name="text" rows="3" placeholder="Např. zakázky vedeme v&nbsp;Excelu a&nbsp;každý pátek je ručně přepisujeme do plánu…" aria-describedby="e-lm-text-x" required></textarea>
+            <p class="err-msg" id="e-lm-text-x"></p>
+          </div>
+          <div class="fld">
+            <label for="lm-email-xa">Kam vám pošlu posouzení? *</label>
+            <input id="lm-email-xa" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-xa" required>
+            <p class="err-msg" id="e-lm-email-xa"></p>
+          </div>
+          <button class="btn btn-grad" type="submit" data-cta="exit_lm_app"><span class="lbl">Chci posouzení zdarma</span> <span class="arr">→</span></button>
+          <p class="lm-note" style="width:100%">E-mail použiji jen k&nbsp;odpovědi.</p>
+          <Consent />
         </div>
-        <div class="fld">
-          <label for="lm-email-x">Váš e-mail *</label>
-          <input id="lm-email-x" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-x" required>
-          <p class="err-msg" id="e-lm-email-x"></p>
+        <div class="lm-done" hidden tabindex="-1">
+          <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
+          <div><b>Díky, mám to u&nbsp;sebe.</b><p>Do 2 pracovních dnů vám napíšu, jestli a&nbsp;jak se dá váš proces zjednodušit.</p></div>
         </div>
-        <button class="btn btn-grad" type="submit" data-cta="exit_lm"><span class="lbl">Chci kontrolu zdarma</span> <span class="arr">→</span></button>
-        <p class="lm-note" style="width:100%">E-mail použiji jen k&nbsp;zaslání výsledku.</p>
-        <Consent />
-      </div>
-      <div class="lm-done" hidden tabindex="-1">
-        <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
-        <div><b>Děkuji, mám to!</b><p>Do 2 pracovních dnů vám pošlu 5 tipů pro <span class="lm-site"></span>.</p></div>
-      </div>
-      <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete mi žádost e-mailem – všechno je předvyplněné." mailtoClass="lm-mailto" />
-    </form>
+        <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete mi to prosím e-mailem – text jsem vám připravil." mailtoClass="lm-mailto" />
+      </form>
+    </div>
+    <div role="tabpanel" id="xp-web" aria-labelledby="xt-web" hidden>
+      <form class="lm-form" data-kind="web" data-source="exit" novalidate>
+        <Honeypot id="hp-lm-exit" />
+        <div class="lm-fields">
+          <div class="fld">
+            <label for="lm-url-x">Adresa vašeho webu *</label>
+            <input id="lm-url-x" name="url" type="text" inputmode="url" autocomplete="url" placeholder="www.vasefirma.cz" aria-describedby="e-lm-url-x" required>
+            <p class="err-msg" id="e-lm-url-x"></p>
+          </div>
+          <div class="fld">
+            <label for="lm-email-x">Váš e-mail *</label>
+            <input id="lm-email-x" name="email" type="email" autocomplete="email" placeholder="jan@firma.cz" aria-describedby="e-lm-email-x" required>
+            <p class="err-msg" id="e-lm-email-x"></p>
+          </div>
+          <button class="btn btn-grad" type="submit" data-cta="exit_lm"><span class="lbl">Chci kontrolu zdarma</span> <span class="arr">→</span></button>
+          <p class="lm-note" style="width:100%">E-mail použiji jen k&nbsp;zaslání výsledku.</p>
+          <Consent />
+        </div>
+        <div class="lm-done" hidden tabindex="-1">
+          <span class="done-ic sm"><svg><use href="#i-check"/></svg></span>
+          <div><b>Děkuji, mám to!</b><p>Do 2 pracovních dnů vám pošlu 5 tipů pro <span class="lm-site"></span>.</p></div>
+        </div>
+        <FormFail cls="lm-fail" title="Odeslání se nepovedlo." text="Pošlete mi žádost e-mailem – všechno je předvyplněné." mailtoClass="lm-mailto" />
+      </form>
     </div>
     <p class="exit-alt">
       <a href="#kontakt" class="link-cta" data-close data-open="call" data-cta="exit_call">Raději si domluvit 15min hovor <span class="arr">→</span></a>

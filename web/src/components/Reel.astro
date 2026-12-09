@@ -1,0 +1,40 @@
+---
+// Přehlídka klikacích dem v úvodu hlavní stránky (data/ukazky.ts, pořadí i texty odtamtud): vlevo velký snímek dema
+// v okně prohlížeče, vpravo seznam systémů a popis vybraného. Klik nebo šipky na systému přepnou snímek, adresu, popis
+// a barvu záře (src/scripts/home.js „přehlídka dem“) – nic se nepřepíná samo. Bez JavaScriptu je vidět první demo.
+// Snímek je odkaz na demo jen pro myš (stejný odkaz je v popisu), proto aria-hidden.
+// Popisy všech dem leží v jedné buňce mřížky přes sebe (schované jen neviditelné), takže sloupec má pořád výšku
+// nejdelšího popisu a stránka při přepínání neposkočí.
+import { demaOnline, nazevDema } from "../data/ukazky";
+const dema = demaOnline();
+const img = (o: string, w: number) => `/assets/ukazky/${o}-${w}.webp`;
+const cislo = (i: number) => String(i + 1).padStart(2, "0");
+---
+<div class="reel" id="ukazky" style={`--zare: ${dema[0].zare}`}>
+  <div class="reel-frame">
+    <div class="reel-bar" aria-hidden="true"><i></i><i></i><i></i><span class="reel-url">{dema[0].domena}</span><span class="reel-live">živé demo<span class="reel-live-x">· bez registrace</span></span></div>
+    <div class="reel-screens">
+      {dema.map((d, i) => (
+        <a class="reel-shot" href={d.url} target="_blank" rel="noopener" data-reel={d.id} data-cta={`reel_shot_${d.id}`} tabindex="-1" aria-hidden="true" hidden={i > 0}>
+          <img src={img(d.obrazek, 1600)} srcset={`${img(d.obrazek, 800)} 800w, ${img(d.obrazek, 1600)} 1600w`} sizes="(max-width: 1080px) calc(100vw - 32px), 790px" alt={d.alt} width="1600" height="1000" loading={i ? "lazy" : "eager"} fetchpriority={i ? "low" : "high"} decoding="async">
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="reel-side">
+    <div class="reel-tabs" role="tablist" aria-label="Poslední systémy – živá dema">
+      {dema.map((d, i) => (
+        <button type="button" role="tab" id={`reel-t-${d.id}`} aria-controls={`reel-p-${d.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0} data-reel={d.id} data-url={d.domena} data-zare={d.zare} style={`--c: ${d.zare}`}><span class="reel-n" aria-hidden="true">{cislo(i)}</span><span set:html={d.obor} /></button>
+      ))}
+    </div>
+    <div class="reel-panels">
+      {dema.map((d, i) => (
+        <div class="reel-info" role="tabpanel" id={`reel-p-${d.id}`} aria-labelledby={`reel-t-${d.id}`} hidden={i > 0}>
+          <h3 set:html={nazevDema(d)} />
+          <p set:html={d.text} />
+          <a class="btn btn-line" href={d.url} target="_blank" rel="noopener" data-cta={`reel_${d.id}`}>Vyzkoušet demo <span class="arr" aria-hidden="true">↗</span></a>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
