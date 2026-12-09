@@ -6,6 +6,8 @@ import CtaPair from "../../components/CtaPair.astro";
 import { castka, castkaText, sluzba } from "../../data/sluzby";
 import RefCase from "../../components/RefCase.astro";
 import RefThumb from "../../components/RefThumb.astro";
+import Reel from "../../components/Reel.astro";
+import { WEBY } from "../../data/weby";
 import OthersCard from "../../components/OthersCard.astro";
 import Sub from "../../layouts/Sub.astro";
 import Faq from "../../components/Faq.astro";
@@ -49,6 +51,7 @@ const jsonLd = graph(
         </div>
         <ServiceSum price={`od ${castka("web")}`} priceNote="pevná cena předem" termin="obvykle 1–2 týdny" />
       </div>
+      <Reel dema={WEBY} track="web_reel" live="živý web" label="Ukázky webů" />
     </div>
   </section>
 

@@ -1,27 +1,36 @@
 ---
-// Přehlídka klikacích dem v úvodu stránky (data/ukazky.ts, pořadí i texty odtamtud): vlevo velký snímek dema
-// v okně prohlížeče, vpravo seznam systémů a popis vybraného. Klik nebo šipky na systému přepnou snímek, adresu, popis
-// a barvu záře (src/scripts/reel.js, vložený hned za přehlídkou) – nic se nepřepíná samo. Bez JavaScriptu je vidět
-// první demo. Hlavní stránka a Vývoj aplikací: všechna dema; Správa IT: ids = jedno demo (pak bez seznamu, jen popis).
-// track = předpona měření kliknutí (data-cta), id = kotva.
-// Snímek je odkaz na demo jen pro myš (stejný odkaz je v popisu), proto aria-hidden.
-// Popisy všech dem leží v jedné buňce mřížky přes sebe (schované jen neviditelné), takže sloupec má pořád výšku
+// Přehlídka ukázek v úvodu stránky: vlevo velký snímek v okně prohlížeče, vpravo seznam a popis vybrané ukázky.
+// Klik nebo šipky na položce přepnou snímek, adresu, popis a barvu záře (src/scripts/reel.js, vložený hned za
+// přehlídkou) – nic se nepřepíná samo. Bez JavaScriptu je vidět první ukázka.
+// Zdroj: klikací dema z data/ukazky.ts (hlavní stránka a Vývoj aplikací všechna; Správa IT ids = jedno demo, pak bez
+// seznamu, jen popis), nebo hotový seznam v `dema` (weby a e-shopy z data/weby.ts). live = štítek v liště okna,
+// label = název seznamu pro čtečky, track = předpona měření kliknutí (data-cta), id = kotva.
+// Snímek je odkaz na ukázku jen pro myš (stejný odkaz je v popisu), proto aria-hidden.
+// Popisy všech ukázek leží v jedné buňce mřížky přes sebe (schované jen neviditelné), takže sloupec má pořád výšku
 // nejdelšího popisu a stránka při přepínání neposkočí.
-import { demaOnline, nazevDema } from "../data/ukazky";
+import { demaOnline, nazevDema, type Demo } from "../data/ukazky";
+import { ZADAVATELE } from "../data/reference";
+import type { UkazkaWebu } from "../data/weby";
 import reelJs from "../scripts/reel.js?raw";
 import { minJs } from "../lib/minify";
 
-interface Props { ids?: string[]; track?: string; id?: string }
-const { ids, track = "reel", id = "ukazky" } = Astro.props;
-const dema = demaOnline(ids);
-if (!dema.length) throw new Error(`Reel: žádné demo online pro ${ids?.join(", ")}`);
+interface Props { ids?: string[]; dema?: UkazkaWebu[]; track?: string; id?: string; live?: string; label?: string }
+const {
+  ids, track = "reel", id = "ukazky",
+  live = `živé demo<span class="reel-live-x">· bez registrace</span>`,
+  label = "Poslední systémy – živá dema",
+} = Astro.props;
+const dema: (Demo & Partial<Pick<UkazkaWebu, "tlacitko" | "pro">>)[] = Astro.props.dema ?? demaOnline(ids);
+if (!dema.length) throw new Error(`Reel: žádná ukázka pro ${ids?.join(", ") ?? id}`);
 const one = dema.length === 1;
+// 2–4 ukázky (weby, e-shopy): seznam by nevyplnil sloupec – položky mají druhý řádek s adresou a obsah je uprostřed.
+const few = !one && dema.length <= 4;
 const img = (o: string, w: number) => `/assets/ukazky/${o}-${w}.webp`;
 const cislo = (i: number) => String(i + 1).padStart(2, "0");
 ---
-<div class={one ? "reel reel-one" : "reel"} id={id} style={`--zare: ${dema[0].zare}`}>
+<div class={one ? "reel reel-one" : few ? "reel reel-few" : "reel"} id={id} style={`--zare: ${dema[0].zare}`}>
   <div class="reel-frame">
-    <div class="reel-bar" aria-hidden="true"><i></i><i></i><i></i><span class="reel-url">{dema[0].domena}</span><span class="reel-live">živé demo<span class="reel-live-x">· bez registrace</span></span></div>
+    <div class="reel-bar" aria-hidden="true"><i></i><i></i><i></i><span class="reel-url">{dema[0].domena}</span><span class="reel-live" set:html={live} /></div>
     <div class="reel-screens">
       {dema.map((d, i) => (
         <a class="reel-shot" href={d.url} target="_blank" rel="noopener" data-reel={d.id} data-cta={`${track}_shot_${d.id}`} tabindex="-1" aria-hidden="true" hidden={i > 0}>
@@ -32,21 +41,25 @@ const cislo = (i: number) => String(i + 1).padStart(2, "0");
   </div>
   <div class="reel-side">
     {!one && (
-      <div class="reel-tabs" role="tablist" aria-label="Poslední systémy – živá dema">
+      <div class="reel-tabs" role="tablist" aria-label={label}>
         {dema.map((d, i) => (
-          <button type="button" role="tab" id={`reel-t-${d.id}`} aria-controls={`reel-p-${d.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0} data-reel={d.id} data-url={d.domena} data-zare={d.zare} style={`--c: ${d.zare}`}><span class="reel-n" aria-hidden="true">{cislo(i)}</span><span set:html={d.obor} /></button>
+          <button type="button" role="tab" id={`reel-t-${d.id}`} aria-controls={`reel-p-${d.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0} data-reel={d.id} data-url={d.domena} data-zare={d.zare} style={`--c: ${d.zare}`}><span class="reel-n" aria-hidden="true">{cislo(i)}</span>{few ? <span class="reel-tl"><span set:html={d.obor} /><small class="reel-dom">{d.domena}</small></span> : <span set:html={d.obor} />}</button>
         ))}
       </div>
     )}
     <div class="reel-panels">
-      {dema.map((d, i) => (
-        <div class="reel-info" role={one ? undefined : "tabpanel"} id={`reel-p-${d.id}`} aria-labelledby={one ? undefined : `reel-t-${d.id}`} hidden={i > 0}>
-          {one && <span class="reel-kind" set:html={`Ukázka · ${d.obor}`} />}
-          <h3 set:html={one ? d.titulek : nazevDema(d)} />
-          <p set:html={d.text} />
-          <a class="btn btn-line" href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}`}>Vyzkoušet demo <span class="arr" aria-hidden="true">↗</span></a>
-        </div>
-      ))}
+      {dema.map((d, i) => {
+        const pro = d.pro && ZADAVATELE[d.pro];
+        return (
+          <div class="reel-info" role={one ? undefined : "tabpanel"} id={`reel-p-${d.id}`} aria-labelledby={one ? undefined : `reel-t-${d.id}`} hidden={i > 0}>
+            {one && <span class="reel-kind" set:html={`Ukázka · ${d.obor}`} />}
+            <h3 set:html={one ? d.titulek : nazevDema(d)} />
+            <p set:html={d.text} />
+            {pro && <p class="reel-pro">Vyvinuto pro <a href={pro.url} target="_blank" rel="noopener">{pro.nazev}</a></p>}
+            <a class="btn btn-line" href={d.url} target="_blank" rel="noopener" data-cta={`${track}_${d.id}`}>{d.tlacitko ?? "Vyzkoušet demo"} <span class="arr" aria-hidden="true">↗</span></a>
+          </div>
+        );
+      })}
     </div>
   </div>
 </div>

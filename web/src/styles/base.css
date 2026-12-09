@@ -201,6 +201,9 @@
   .reel-info h3 { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.03em; line-height: 1.25; color: var(--ink); }
   .reel-info p { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
   .reel-info .btn { margin-top: 4px; }
+  .reel-info .reel-pro { font-size: 13px; color: var(--ink-2); }
+  .reel-pro a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(244, 237, 226, .35); }
+  .reel-pro a:hover { text-decoration-color: currentColor; }
   /* jedno demo (Správa IT): bez seznamu, popis uprostřed sloupce */
   .reel-one .reel-side { justify-content: center; padding: clamp(18px, 2.2vw, 28px); }
   .reel-one .reel-panels { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -208,7 +211,20 @@
   .reel-one .reel-info h3 { font-size: clamp(19px, 1.8vw, 23px); }
   .reel-one .reel-info p { font-size: 15px; }
   .reel-kind { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hot); }
+  /* 2–4 ukázky (weby, e-shopy): vyšší položky s adresou, seznam i popis uprostřed sloupce */
+  .reel-few .reel-side { justify-content: center; gap: 14px; padding: 14px; }
+  .reel-few .reel-tabs { gap: 2px; }
+  .reel-few .reel-tabs [role="tab"] { min-height: 58px; border-radius: 14px; padding: 8px 16px 8px 14px; }
+  .reel-tl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .reel-dom { font-size: 12.5px; font-weight: 600; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [aria-selected="true"] .reel-dom { color: var(--muted); }
+  .reel-few .reel-panels { margin-top: 0; }
+  .reel-few .reel-info { gap: 10px; padding: 14px 10px 2px; }
+  .reel-few .reel-info h3 { font-size: clamp(18px, 1.6vw, 21px); }
+  .reel-few .reel-info p { font-size: 14.5px; }
   @media (max-width: 1080px) {
+    .reel-few .reel-tabs [role="tab"] { min-height: var(--tab-h, 44px); border-radius: 999px; padding: 6px 16px 6px 12px; }
+    .reel-dom { display: none; }
     .reel { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
     .reel-frame, .reel-side { grid-column: auto; }
     /* systémy v řádku k posunutí prstem */
