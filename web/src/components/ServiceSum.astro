@@ -1,5 +1,5 @@
 ---
-// Karta „Shrnutí“ vedle úvodu stránky služby: cena, termín a pár jistot, představení.
+// Panel „Shrnutí“ vedle úvodu stránky služby (na tmavé scéně, styl .sum v sub.css): cena, termín a pár jistot, představení.
 // price = HTML do ceny (např. `od ${castka("web")}`), priceNote = drobný text pod ní, termin = HTML k „Termín“.
 // facts = vlastní řádky místo výchozích tří (Termín / Komu patří kód a data / S kým jednáte); „DPH“ je vždy poslední.
 // me = vlastní text představení.
@@ -16,7 +16,7 @@ const rows: [string, string][] = [
   ["DPH", "Nejsem plátce DPH – ceny jsou konečné"],
 ];
 ---
-<aside class="card sum" aria-label="Shrnutí">
+<aside class="sum" aria-label="Shrnutí">
   <div class="sum-price"><small>Cena</small><b class="gt" set:html={price}></b><span>{priceNote}</span></div>
   <dl class="facts">
     {rows.map(([dt, dd]) => <div class="fact"><dt set:html={dt}></dt><dd set:html={dd}></dd></div>)}

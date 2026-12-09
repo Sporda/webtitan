@@ -1,5 +1,5 @@
-// Ukázky: klikací dema a návrhy vzhledu. Jedno místo pro úvodní stránku (přehlídka dem v úvodu – components/Reel.astro,
-// sekce „Návrhy vzhledu“), stránku Vývoj aplikací a Správu IT (components/Ukazky.astro).
+// Ukázky: klikací dema a návrhy vzhledu. Jedno místo pro přehlídku dem v úvodu (components/Reel.astro – úvodní stránka,
+// Vývoj aplikací, Správa IT) a sekci „Návrhy vzhledu“ na úvodní stránce.
 // Obrázky jsou v public/assets/ukazky/: <obrazek>-1600.webp a <obrazek>-800.webp (dema), <obrazek>-1600.webp
 // a <obrazek>-640.webp (návrhy). Snímek dema: 1440×900 při 2× bez lišty „Chci takový systém“, převést přes cwebp
 // (-q 80 -resize 1600 0, -q 78 -resize 800 0). Texty jsou HTML (&nbsp;).

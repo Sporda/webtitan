@@ -74,9 +74,10 @@
 .mbar.on { transform: none; opacity: 1; pointer-events: auto; }
 
 /* ---------- pohyb: decentní, jen opacity / transform; kdo má v systému omezený pohyb, nevidí nic ---------- */
-/* úvod stránky je vidět od prvního vykreslení, karty se jen jemně usadí */
-.sp-hero .card { animation: settle .7s cubic-bezier(.2, .8, .2, 1) backwards; }
-.sp-hero .card + .card { animation-delay: .06s; }
+/* úvod stránky je vidět od prvního vykreslení, jen se jemně usadí (úvod, shrnutí, přehlídka dem po sobě) */
+.sp-hero :is(.intro, .sum, .reel) { animation: settle .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+.sp-hero .sum { animation-delay: .06s; }
+.sp-hero .reel { animation-delay: .14s; }
 @keyframes settle { from { transform: translateY(12px); } }
 /* karty pod prvním zobrazením se objeví při posouvání (třídu .rv dává lead.js jen jim) */
 .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0s); }

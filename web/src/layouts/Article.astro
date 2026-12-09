@@ -1,5 +1,6 @@
 ---
-// Článek: drobečková navigace, hlavička (kategorie, nadpis, perex, autor, datum, doba čtení), text článku (slot),
+// Článek: tmavé záhlaví jako úvod ostatních stránek (drobečková navigace, kategorie, nadpis, perex, autor, datum,
+// doba čtení), pod ním text článku na světlém podkladu (slot),
 // výzva na konci, medailonek autora, „Mohlo by vás zajímat“ a kontaktní sekce. Údaje článku jsou v data/clanky.ts.
 import Sub from "./Sub.astro";
 import Related from "../components/Related.astro";
@@ -7,7 +8,7 @@ import Crumbs from "../components/Crumbs.astro";
 import CtaPair from "../components/CtaPair.astro";
 import { clanek } from "../data/clanky";
 import { graph, articleLd, crumbsLd } from "../lib/ld";
-import { plain, datumCesky } from "../lib/text";
+import { plain, datumCesky, bezZlomu } from "../lib/text";
 
 interface Props { slug: string }
 const a = clanek(Astro.props.slug);
@@ -31,15 +32,20 @@ const jsonLd = graph(
   articles
 >
   <slot name="head" slot="head" />
-  <section class="sp-hero">
+  <section class="sp-hero post-hero">
     <div class="wrap narrow">
       <Crumbs items={crumbs} />
-      <header class="card intro">
+      <header class="intro">
         <div><span class="kicker" set:html={a.kategorie}></span></div>
-        <h1 set:html={a.titulek}></h1>
+        <h1 set:html={bezZlomu(a.titulek)}></h1>
         <p class="lead" set:html={a.perex}></p>
-        <p class="post-meta"><span>Jan Šporek</span><span><time datetime={a.datum}>{datumCesky(a.datum)}</time></span><span>{a.cteni} min čtení</span></p>
+        <p class="post-meta"><span class="avatar" role="img" aria-label="Jan Šporek"></span><span>Jan Šporek</span><span><time datetime={a.datum}>{datumCesky(a.datum)}</time></span><span>{a.cteni} min čtení</span></p>
       </header>
+    </div>
+  </section>
+  {/* text článku na světlém podkladu (ne .sec – text článků se při posouvání nehýbe, lead.js) */}
+  <section class="post-sec">
+    <div class="wrap narrow">
       <article class="card post">
         <slot />
         <div class="post-cta">

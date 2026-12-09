@@ -23,6 +23,11 @@ export function plain(html: string): string {
     .replace(/ /g, " ");
 }
 
+/** Slova se spojovníkem („e-shop“) v nadpisu se nerozdělí na konci řádku: obalí je <span class="nw"> (base.css). */
+export function bezZlomu(html: string): string {
+  return html.replace(/[\p{L}\d]+(?:-[\p{L}\d]+)+/gu, (w) => `<span class="nw">${w}</span>`);
+}
+
 const MESICE = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"];
 
 /** "2026-11-14" → "14. listopadu 2026" */

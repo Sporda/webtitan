@@ -2,8 +2,13 @@
 
   /* articles */
   .narrow { max-width: 920px; margin: 0 auto; }
-  .post-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 14.5px; font-weight: 700; }
-  .post { padding: clamp(24px, 4vw, 56px); margin-top: var(--gap); }
+  /* tmavé záhlaví článku (layouts/Article.astro); text článku na světlé kartě, která na záhlaví zespodu najede */
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; color: var(--ink-2); font-size: 14.5px; font-weight: 700; }
+  .post-meta .avatar { width: 34px; height: 34px; margin-right: -6px; box-shadow: 0 0 0 2px rgba(244, 237, 226, .85); }
+  .post-hero { padding-bottom: 120px; }
+  .post-sec { position: relative; margin-top: -72px; }
+  .post { padding: clamp(24px, 4vw, 56px); box-shadow: var(--shadow-lg); }
+  .arts-sec { padding-top: 48px; }
   .post > * + * { margin-top: 14px; }
   .post h2 { font-size: clamp(21px, 2.3vw, 27px); margin-top: 40px; }
   .post h2:first-child { margin-top: 0; }
@@ -29,7 +34,7 @@
   .author { display: flex; gap: 14px; align-items: center; margin-top: 34px !important; padding-top: 22px; border-top: 1px solid var(--line); }
   .author p { font-size: 15px; color: var(--muted); line-height: 1.55; }
   .author b { color: var(--text); }
-  .arts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+  .arts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   .arts a { padding: clamp(22px, 2.6vw, 30px); display: flex; flex-direction: column; gap: 10px; transition: transform .25s, box-shadow .25s; }
   .arts a:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
   .arts small { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-ink); }
@@ -37,4 +42,10 @@
   .arts span { color: var(--muted); font-size: 15.5px; }
   .arts em { font-style: normal; font-weight: 800; color: var(--navy); font-size: 14.5px; margin-top: auto; }
   @media (max-width: 860px) { .arts { grid-template-columns: 1fr; } }
-  @media (max-width: 600px) { .post p, .post li { font-size: 16.5px; } .author { align-items: flex-start; } }
+  @media (max-width: 600px) {
+    .post p, .post li { font-size: 16.5px; }
+    .author { align-items: flex-start; }
+    .post-hero { padding-bottom: 96px; }
+    .post-sec { margin-top: -56px; }
+    .arts-sec { padding-top: 32px; }
+  }

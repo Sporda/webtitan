@@ -5,7 +5,7 @@ import Crumbs from "../../components/Crumbs.astro";
 import CtaPair from "../../components/CtaPair.astro";
 import { castka, castkaText, sluzba } from "../../data/sluzby";
 import RefCase from "../../components/RefCase.astro";
-import Ukazky from "../../components/Ukazky.astro";
+import Reel from "../../components/Reel.astro";
 import Sub from "../../layouts/Sub.astro";
 import Faq from "../../components/Faq.astro";
 import OtherServices from "../../components/OtherServices.astro";
@@ -38,9 +38,9 @@ const jsonLd = graph(
     <div class="wrap">
       <Crumbs items={crumbs} />
       <div class="hero-grid">
-        <div class="card intro">
+        <div class="intro">
           <div><span class="kicker">Hlavní specializace</span></div>
-          <h1>Vývoj aplikací na míru – z&nbsp;Excelu do přehledné aplikace</h1>
+          <h1>Vývoj aplikací na míru – <span class="gt">z&nbsp;Excelu do přehledné aplikace</span></h1>
           <p class="lead">Zakázky, termíny, zákazníci i&nbsp;rezervace na jednom místě. Jako programátor na zakázku navrhnu a&nbsp;postavím webovou aplikaci nebo interní systém přesně podle toho, jak vaše firma pracuje – a&nbsp;postarám se, aby spolehlivě běžel.</p>
           <ul class="checks"><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Pevná cena předem – co si odsouhlasíme, to platí</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Začnete v&nbsp;malém, rozšíříte, až to bude dávat smysl</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Aplikace, kód i&nbsp;data patří vám</li></ul>
           <CtaPair track="sp_hero" />
@@ -48,6 +48,7 @@ const jsonLd = graph(
         </div>
         <ServiceSum price={`od ${castka("app")}`} priceNote="jednorázově, bez licencí za uživatele" termin="typicky 3–6 týdnů od schválení rozsahu" />
       </div>
+      <Reel track="sp_reel" />
     </div>
   </section>
 
@@ -59,13 +60,6 @@ const jsonLd = graph(
         <div class="card ba-col before"><span class="ba-label">Dnes</span><h3>Excel, diář a&nbsp;papírky</h3><ul><li><span class="mk" aria-hidden="true"><svg><use href="#i-x"/></svg></span>Data v&nbsp;několika tabulkách a&nbsp;e-mailech</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-x"/></svg></span>Aktuální stav zná jen ten, kdo zrovna zvedl telefon</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-x"/></svg></span>Stejné údaje přepisujete několikrát – i&nbsp;s&nbsp;chybami</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-x"/></svg></span>Přehled pro vedení znamená obvolat lidi</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-x"/></svg></span>Zaučit nového kolegu trvá dlouho</li></ul></div>
         <div class="card ba-col after gb"><span class="ba-label">S&nbsp;aplikací na míru</span><h3>Jedna přehledná aplikace</h3><ul><li><span class="mk" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Zakázky, zákazníci a&nbsp;termíny na jednom místě</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Každý vidí aktuální stav – v&nbsp;kanceláři i&nbsp;z&nbsp;mobilu</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Údaj zadáte jednou, aplikace ho použije všude</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Přehledy a&nbsp;exporty na jedno kliknutí</li><li><span class="mk" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Aplikace vede krok za krokem – i&nbsp;nováčka</li></ul></div>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="ukazky">
-    <div class="wrap">
-      <div class="head"><div><span class="kicker">Ukázky</span><h2>Systémy, které si můžete proklikat</h2></div><p>Každé demo běží naostro s&nbsp;vymyšlenými daty. Bez registrace – klikejte na všechno, nic nerozbijete.</p></div>
-      <Ukazky track="sp_app" />
     </div>
   </section>
 

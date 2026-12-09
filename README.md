@@ -19,7 +19,7 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 |---|---|
 | Ceny, názvy, popisy a ikony služeb – cena (`od`) se odtud propíše všude: stránky služeb, úvodní stránka, kalkulačka, časté otázky, články, 404, JSON-LD, patička, karty „Další služby“ a „Mohlo by vás zajímat“ (v textech `castka("web")`, v řetězcích `castkaText("web")`) | `web/src/data/sluzby.ts` |
 | Reference (velké karty Zadání / Řešení / Přínos a malé náhledy) | `web/src/data/reference.ts`; na stránce `<RefCase id="…" />`, `<RefThumb id="…" />` |
-| Ukázky: klikací dema (přehlídka v úvodu hlavní stránky, kotva `#ukazky`; velké karty na Vývoji aplikací a Správě IT) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts` (`zare` = barva záře za snímkem v přehlídce); přehlídka `web/src/components/Reel.astro` (styl `.reel` v `home.css`, přepínání v `home.js`), karty dem `web/src/components/Ukazky.astro` (styl `.show` v `base.css`), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
+| Ukázky: klikací dema (přehlídka v úvodu hlavní stránky a Vývoje aplikací, kotva `#ukazky`; na Správě IT jen demo správy IT, kotva `#ukazka`) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts` (`zare` = barva záře za snímkem v přehlídce); přehlídka `web/src/components/Reel.astro` (styl `.reel` v `base.css`, přepínání `web/src/scripts/reel.js`, vkládá ho komponenta), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
 | Časté otázky (jedna sada pro celý web; na stránce i v JSON-LD) | `web/src/data/otazky.ts`; stránka si je vybírá `otazky([...])` |
 | Články: kategorie, nadpis, popis, datum, doba čtení, související, výzva na konci (`cta`), okno při odchodu (`nabidka`) | `web/src/data/clanky.ts`; text článku v `web/src/pages/clanky/<slug>/index.astro` |
 | Telefon, e-mail, odkazy, IČO (v `.astro` stránkách vždy přes konstanty, ne napevno), štítek volné kapacity (`VOLNA_KAPACITA`) | `web/src/data/site.ts` |
@@ -29,7 +29,7 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 | Opakující se kousky stránek: dvojice tlačítek hovor / poptávka, drobečková navigace, shrnutí a řádek s kontakty v úvodu služby, otázky, karta „+ N dalších“ (počet ze seznamu jmen), části formulářů (pole proti spamu, souhlas, „Odeslání se nepovedlo“) | `web/src/components/CtaPair.astro`, `Crumbs.astro`, `ServiceSum.astro`, `HeroMicro.astro`, `FaqItems.astro`, `OthersCard.astro`, `Honeypot.astro`, `Consent.astro`, `FormFail.astro` |
 | Obsah stránek | `web/src/pages/` (`index.astro` = úvodní stránka, `<služba>/index.astro`, `clanky/`) |
 | Styly (vkládají se do stránky, při buildu bez komentářů a mezer – `src/lib/minify.ts`) | `web/src/styles/` – `base.css` společný základ úvodu a podstránek, `home.css` úvod, `sub.css` podstránky a články, `article.css` doplněk článků, `simple.css` ochrana údajů a 404 |
-| Hlavní skript úvodní stránky (rezervace, poptávka, kalkulačka; vkládá se zmenšený) | `web/src/scripts/home.js` – společné funkce formulářů bere z `lead.js` (`window.wtLead`) |
+| Hlavní skript úvodní stránky (rezervace, poptávka, kalkulačka; vkládá se zmenšený) | `web/src/scripts/home.js` – společné funkce formulářů bere z `lead.js` (`window.wtLead`), záložky ze skriptu přehlídky (`window.wtTabs`) |
 | Soubory, které se jen kopírují (obrázky, `lead.js`, `consent.js`, `analytics.js`, `motion.*`, písma, PHP, robots) | `web/public/` – v `<head>` je odkazuje `asset("/assets/…")` s otiskem obsahu (`?v=…`), takže se po změně souboru prohlížečům stáhne nová verze sama |
 
 | Soubor | Co dělá |
@@ -88,12 +88,20 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
   a Google Ads `conversion`. Posílá se jen to, že poptávka vznikla, nikdy obsah ani kontakt.
 - Soubory se v prohlížeči drží 30 dní; po změně `consent.js` se jeho `?v=` (otisk obsahu) změní při buildu sám.
 
+### Úvod stránek
+
+- Všechny stránky kromě ochrany údajů a 404 začínají stejnou tmavou scénou (`:is(.hero, .sp-hero)` v `base.css`:
+  podklad, záře, tečky, světlé barvy `--ink`, oranžová `--hot`). Hlavní stránka: nadpis přes celou šířku a přehlídka dem;
+  služby: úvod vlevo, skleněné shrnutí vpravo (`ServiceSum.astro`), Vývoj aplikací a Správa IT pod tím přehlídku;
+  články: jen záhlaví, text na světlé kartě pod ním (`Article.astro`).
+- Slova se spojovníkem v nadpisech se nelámou: `<span class="nw">` (u článků sám `bezZlomu()` z `lib/text.ts`).
+
 ### Animace
 
 - Jen `opacity` / `transform` (bez přepočtu rozvržení), s `prefers-reduced-motion: reduce` se nic nehýbe a nic není schované.
-- Úvod (hlavní stránka `.hero-top > *` a přehlídka `.reel`, podstránky `.sp-hero .card`) je vidět od prvního vykreslení a jen se
+- Úvod (hlavní stránka `.hero-top > *` a přehlídka `.reel`, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
   jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP). Přepnutí dema v přehlídce snímek jen prolne
-  (Web Animations v `home.js`), první snímek se načítá hned (`fetchpriority=high`, preload v `index.astro`).
+  (Web Animations v `reel.js`), první snímek se načítá hned (`fetchpriority=high`, preload v `index.astro`).
 - Mikrointerakce (stisk tlačítek, přejíždějící přepínače, zvýraznění formuláře po kliknutí) jsou ve sdílené vrstvě
   `assets/motion.css` a `motion.js` na všech stránkách.
 - Objevení při posouvání: hlavní stránka třída `.rv` (skrývá se jen s `html.js`), podstránky a články ji `lead.js`

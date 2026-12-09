@@ -29,11 +29,15 @@ const jsonLd = graph(
   <section class="sp-hero">
     <div class="wrap">
       <Crumbs items={crumbs} />
-      <header class="card intro">
+      <header class="intro">
         <div><span class="kicker">Články</span></div>
-        <h1>Články o&nbsp;webech, e-shopech a&nbsp;aplikacích</h1>
+        <h1>Články <span class="gt">o&nbsp;webech, <span class="nw">e-shopech</span> a&nbsp;aplikacích</span></h1>
         <p class="lead">Praktické rady bez zbytečné hantýrky. Píšu je pro majitele firem, ne pro programátory – hlavně pro ty z&nbsp;Karlovarského a&nbsp;Plzeňského kraje.</p>
       </header>
+    </div>
+  </section>
+  <section class="sec arts-sec" id="seznam" aria-label="Seznam článků">
+    <div class="wrap">
       <div class="arts">{CLANKY.map((a) => <ArticleCard a={a} />)}</div>
     </div>
   </section>
