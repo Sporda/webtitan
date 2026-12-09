@@ -188,6 +188,8 @@
   .head p { color: var(--muted); max-width: 46ch; font-size: 17px; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: center; margin-top: 28px; }
   .cta-row small { color: var(--muted); font-weight: 600; font-size: 14px; width: 100%; text-align: center; }
+  .cta-row small a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+  .cta-row small a:hover { text-decoration-color: currentColor; }
 
   /* pains */
 
@@ -325,7 +327,7 @@
   
   
   .case .tech { margin-top: 14px; }
-  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin-top: var(--gap); }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: var(--gap); }
   .thumb { position: relative; display: flex; flex-direction: column; }
 
   

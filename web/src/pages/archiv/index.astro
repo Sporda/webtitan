@@ -1,0 +1,68 @@
+---
+// Archiv starších projektů: reference s `archiv` v data/reference.ts (web dnes vypadá jinak nebo už neběží).
+// Snímek ukazuje podobu v době předání, proto bez odkazu na dnešní web. Stránka není výloha: noindex a mimo
+// sitemap (pages/sitemap.xml.ts), vedou na ni odkazy „Starší projekty v archivu“ pod referencemi.
+import Crumbs from "../../components/Crumbs.astro";
+import Sub from "../../layouts/Sub.astro";
+import { ARCHIV, ZADAVATELE } from "../../data/reference";
+import { graph, crumbsLd } from "../../lib/ld";
+
+const path = "/archiv/";
+const description = "Starší weby a e-shopy, které jsem dělal dřív a které dnes vypadají jinak nebo už neběží – snímky ukazují podobu v době předání.";
+const crumbs: [string, string][] = [["Domů", "/"], ["Archiv projektů", path]];
+const STAV = { jinak: "Web dnes vypadá jinak", nebezi: "Web už neběží" } as const;
+const projekty = ARCHIV.map((r) => {
+  const pro = r.pro && ZADAVATELE[r.pro];
+  const img = `/assets/projects/${r.obrazek}`;
+  return {
+    id: r.id,
+    nazev: r.nahled?.nazev ?? r.karta!.titulek.split(" – ")[0],
+    druh: r.karta?.stitek ?? r.nahled!.popis,
+    alt: `${r.nahled?.alt ?? r.karta!.alt} – podoba v době předání`,
+    src: img,
+    srcset: `${img.replace(/(\.\w+)$/, "-400$1")} 400w, ${img} 800w`,
+    stav: STAV[r.archiv!.stav],
+    text: r.archiv!.text,
+    pro,
+  };
+});
+---
+<Sub
+  title="Archiv starších projektů | WebTitan"
+  description={description}
+  path={path}
+  robots="noindex, follow"
+  og={{ title: "Archiv starších projektů" }}
+  jsonLd={graph(crumbsLd(crumbs))}
+  cta="arch"
+  lead={{"heading": "Chcete nový web nebo e-shop?", "topic": "Web", "placeholder": "Např. máme starší web, který už nevypadá dobře a nechodí z něj poptávky."}}
+>
+  <section class="sp-hero">
+    <div class="wrap">
+      <Crumbs items={crumbs} />
+      <header class="intro">
+        <div><span class="kicker">Archiv</span></div>
+        <h1>Starší projekty <span class="gt">v&nbsp;archivu</span></h1>
+        <p class="lead">Weby a&nbsp;<span class="nw">e-shopy</span>, které jsem dělal dřív. Dnes vypadají jinak nebo už neběží, a&nbsp;proto je neukazuji mezi aktuálními referencemi. Snímky ukazují podobu, kterou jsem tehdy předal.</p>
+      </header>
+    </div>
+  </section>
+  <section class="sec arch-sec" id="projekty" aria-label="Starší projekty">
+    <div class="wrap">
+      <div class="arch">
+        {projekty.map((p) => (
+          <article class="card arch-card">
+            <img src={p.src} srcset={p.srcset} sizes="(max-width: 860px) calc(100vw - 32px), 580px" alt={p.alt} width="800" height="400" loading="lazy" decoding="async">
+            <div class="arch-body">
+              <p class="arch-tags"><span class="arch-druh" set:html={p.druh} /><span class="arch-stav">{p.stav}</span></p>
+              <h2 set:html={p.nazev} />
+              <p set:html={p.text} />
+              {p.pro && <p class="ref-pro">Vyvinuto pro <a href={p.pro.url} target="_blank" rel="noopener">{p.pro.nazev}</a></p>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="refs-more"><a href="/#reference" class="link-cta">Aktuální reference <span class="arr" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+</Sub>

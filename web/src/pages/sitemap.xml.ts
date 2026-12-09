@@ -4,8 +4,10 @@
 import { SITE_URL } from "../data/site";
 import { CLANKY } from "../data/clanky";
 
+// Mimo sitemap: 404 a archiv starších projektů (má noindex – není to výloha, vedou na něj jen odkazy pod referencemi).
+const MIMO = ["./404.astro", "./archiv/index.astro"];
 const pages = Object.keys(import.meta.glob("./**/*.astro"))
-  .filter((f) => f !== "./404.astro")
+  .filter((f) => !MIMO.includes(f))
   .map((f) => "/" + f.slice(2).replace(/index\.astro$/, "").replace(/\.astro$/, ".html"));
 
 // Každý článek z clanky.ts musí mít stránku – jinak by rozcestník a „Mohlo by vás zajímat“ vedly na 404.

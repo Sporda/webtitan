@@ -1,6 +1,9 @@
 // Reference: velké karty (Zadání / Řešení / Přínos) a malé náhledy. Jedna reference = jeden záznam;
 // stránky si je vybírají podle id (<RefCase id="…" />, <RefThumb id="…" />), takže se úprava propíše všude.
 // Texty jsou HTML (&nbsp;). Obrázky jsou v public/assets/projects/.
+// Starší projekty, jejichž web dnes vypadá jinak nebo už neběží, mají `archiv`: ukazují se jen na stránce /archiv/
+// (bez odkazu na dnešní web) a RefCase s RefThumb je odmítnou – v referencích je nesmí nikdo omylem vrátit.
+// Než referenci ukážeš znovu, porovnej živý web s jejím snímkem.
 
 /** Pro koho jsem projekt vyvíjel (u karty a náhledu se zobrazí „Vyvinuto pro …“ s odkazem). */
 export const ZADAVATELE = {
@@ -17,6 +20,8 @@ export interface Reference {
   karta?: { domena: string; alt: string; w: number; h: number; stitek: string; titulek: string; zadani: string; reseni: string; prinos: string; technologie: string; demo?: { url: string; text: string } };
   /** Malý náhled. */
   nahled?: { alt: string; nazev: string; popis: string };
+  /** Starší projekt (jen /archiv/): stav = web dnes vypadá jinak, nebo už neběží; text = co jsem tehdy dodal. */
+  archiv?: { stav: "jinak" | "nebezi"; text: string };
 }
 
 export const REFERENCE: Reference[] = [
@@ -106,6 +111,7 @@ export const REFERENCE: Reference[] = [
   },
   {
     id: "gprooms",
+    archiv: { stav: "jinak", text: "Rezervační systém pro návštěvníky Velké ceny MotoGP v&nbsp;Brně: ubytování, vstupenky a&nbsp;doprava na okruh online, včetně platby." },
     obrazek: "Gprooms.webp",
     pro: "vujo",
     karta: {
@@ -221,6 +227,7 @@ export const REFERENCE: Reference[] = [
   },
   {
     id: "g-ptents",
+    archiv: { stav: "jinak", text: "E-shop s&nbsp;ubytováním ve stanech u&nbsp;závodních okruhů – Formule&nbsp;1, MotoGP a&nbsp;další akce v&nbsp;Rakousku a&nbsp;Belgii." },
     obrazek: "GPtents.webp",
     pro: "vujo",
     nahled: {
@@ -241,6 +248,7 @@ export const REFERENCE: Reference[] = [
   },
   {
     id: "firemni-balicek",
+    archiv: { stav: "jinak", text: "E-shop s&nbsp;dárkovými balíčky pro firmy: zákazník si balíček sestaví sám a&nbsp;vybere barvu stuhy i&nbsp;krabičky." },
     obrazek: "FiremniBalicek.webp",
     pro: "vujo",
     nahled: {
@@ -261,6 +269,7 @@ export const REFERENCE: Reference[] = [
   },
   {
     id: "vyroba-sperku",
+    archiv: { stav: "nebezi", text: "E-shop a&nbsp;prezentace zakázkové výroby šperků – zlaté a&nbsp;stříbrné šperky, snubní prsteny a&nbsp;3D návrhy na míru." },
     obrazek: "VyrobaSperku.webp",
     pro: "vujo",
     nahled: {
@@ -276,8 +285,13 @@ for (const r of REFERENCE) {
   if (r.pro && !Object.hasOwn(ZADAVATELE, r.pro)) throw new Error(`Reference ${r.id}: neznámý zadavatel „${r.pro}“ (doplňte ho do ZADAVATELE)`);
 }
 
+/** Aktuální reference pro RefCase a RefThumb. Archivovanou odmítne – ta patří jen na /archiv/. */
 export const reference = (id: string): Reference => {
   const r = REFERENCE.find((x) => x.id === id);
   if (!r) throw new Error(`Neznámá reference: ${id}`);
+  if (r.archiv) throw new Error(`Reference ${id} je v archivu (web dnes vypadá jinak nebo neběží) – ukazuje se jen na /archiv/`);
   return r;
 };
+
+/** Starší projekty pro stránku /archiv/, v pořadí z REFERENCE. */
+export const ARCHIV = REFERENCE.filter((r) => r.archiv);

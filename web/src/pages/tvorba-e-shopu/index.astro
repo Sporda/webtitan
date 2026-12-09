@@ -5,7 +5,6 @@ import Crumbs from "../../components/Crumbs.astro";
 import CtaPair from "../../components/CtaPair.astro";
 import { castka, castkaText, sluzba } from "../../data/sluzby";
 import RefCase from "../../components/RefCase.astro";
-import RefThumb from "../../components/RefThumb.astro";
 import Reel from "../../components/Reel.astro";
 import { ESHOPY } from "../../data/weby";
 import Sub from "../../layouts/Sub.astro";
@@ -89,8 +88,7 @@ const jsonLd = graph(
     <div class="wrap">
       <div class="head"><div><span class="kicker">Reference</span><h2>E-shopy a&nbsp;online prodej, které jsem postavil</h2></div></div>
       <div class="cases"><RefCase id="skripta-prokop" /><RefCase id="moje-bojovka" /><RefCase id="vb-porcelan" /></div>
-      <div class="thumbs"><RefThumb id="g-ptents" /><RefThumb id="vyroba-sperku" /><RefThumb id="firemni-balicek" /></div>
-      <p class="refs-more"><a href="/#reference" class="link-cta">Všechny reference <span class="arr" aria-hidden="true">→</span></a></p>
+      <p class="refs-more"><a href="/#reference" class="link-cta">Všechny reference <span class="arr" aria-hidden="true">→</span></a><a href="/archiv/" class="link-cta" data-cta="refs_archiv">Starší projekty v&nbsp;archivu <span class="arr" aria-hidden="true">→</span></a></p>
     </div>
   </section>
   <Faq heading="Časté otázky k&nbsp;tvorbě e-shopu" items={faq} />
