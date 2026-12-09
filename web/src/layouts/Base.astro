@@ -83,8 +83,8 @@ const pageCss = minCss(kind === "simple" ? css : baseCss + css);
 ) : (
   <Fragment>
     <link rel="preload" href="/assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/fonts/unbounded-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/manrope-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
     {kind === "home" && <script is:inline>document.documentElement.classList.add("js")</script>}
     <style is:inline set:html={fonts}></style>
   </Fragment>

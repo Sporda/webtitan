@@ -21,7 +21,6 @@
   .wrap { max-width: 1240px; margin: 0 auto; padding-left: 24px; padding-right: 24px; position: relative; }
   .gt { color: var(--orange-lg); }
   .nw { white-space: nowrap; }
-  .kicker::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 10px 1px rgba(255, 107, 61, .75); margin-right: 10px; vertical-align: 1px; }
   .card {
     position: relative;
     background: var(--card);
@@ -49,7 +48,7 @@
   .btn:hover { transform: translateY(-2px); }
   .btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .btn-grad { background: var(--orange); color: var(--on-loud); box-shadow: var(--glow); }
-  .btn-grad:hover { background: #ff7f57; box-shadow: 0 14px 34px -8px rgba(255, 107, 61, .75); }
+  .btn-grad:hover { background: #ff7f57; }
   .btn-line { background: #fff; color: var(--navy); border-color: var(--line-2); }
   .link-cta .arr { transition: transform .2s; }
   .link-cta:hover .arr { transform: translateX(3px); }
@@ -91,8 +90,7 @@
   .case:nth-child(even) .case-shot { order: 2; }
   .browser { position: relative; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
   .browser-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--soft); border-bottom: 1px solid var(--line); }
-  .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d6cbb8; }
-  .browser-bar span { margin-left: 10px; flex: 1; max-width: 280px; font-size: 12px; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .browser-bar span { flex: 1; max-width: 280px; font-size: 12px; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .browser img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: top left; }
   .case-shot-link { display: block; }
   .case-shot-link img { transition: opacity .2s; }
@@ -108,7 +106,7 @@
   .thumb b { font-size: 15.5px; font-weight: 800; }
   .thumb span { font-size: 13px; color: var(--muted); font-weight: 600; text-align: right; }
   .others { margin-top: var(--gap); padding: 18px 24px; display: flex; gap: 8px 22px; align-items: baseline; flex-wrap: wrap; }
-  .others b { font-family: var(--display); font-weight: 500; font-size: 14px; white-space: nowrap; }
+  .others b { font-family: var(--display); font-weight: 700; font-size: 14px; white-space: nowrap; }
   details[open] { border-color: rgba(31, 61, 52, .35); }
   summary::-webkit-details-marker { display: none; }
   summary .pm { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; transition: transform .25s, background .25s; }
@@ -128,9 +126,9 @@
   .thumb .ref-pro { padding: 0 16px 14px; margin-top: -6px; font-size: 12.5px; font-weight: 600; color: var(--dim); }
 
   /* ---------- tmavý úvod: hlavní stránka (.hero) i podstránky (.sp-hero) ----------
-     Dema jsou tmavá „liquid glass“ rozhraní, na tmavém podkladu svítí; za snímkem září barva právě vybraného dema (--zare). */
+     Dema jsou tmavá „liquid glass“ rozhraní, na tmavém podkladu vyniknou. Plocha je rovná, bez skvrn a mřížky. */
   @property --zare { syntax: "<color>"; inherits: true; initial-value: #ff6b3d; }
-  :is(.hero, .sp-hero) {
+  :is(.hero, .sp-hero, .scene) {
     --ink: #f4ede2;
     --ink-2: rgba(244, 237, 226, .76);   /* 9:1 na podkladu */
     --ink-3: rgba(244, 237, 226, .62);   /* 6:1 */
@@ -142,44 +140,23 @@
     color: var(--ink);
     overflow: clip;
   }
-  :is(.hero, .sp-hero)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(46% 42% at 4% 0%, rgba(255, 107, 61, .17), transparent 72%),
-      radial-gradient(42% 52% at 100% 4%, rgba(45, 84, 71, .6), transparent 72%);
-  }
-  :is(.hero, .sp-hero)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: radial-gradient(rgba(244, 237, 226, .07) 1px, transparent 1px);
-    background-size: 22px 22px;
-    -webkit-mask-image: linear-gradient(#000, transparent 62%);
-            mask-image: linear-gradient(#000, transparent 62%);
-  }
-  :is(.hero, .sp-hero) .gt { color: var(--hot); }
-  :is(.hero, .sp-hero) .btn-line { background: transparent; color: var(--ink); border-color: rgba(244, 237, 226, .34); }
-  :is(.hero, .sp-hero) .btn-line:hover { border-color: var(--ink); background: rgba(244, 237, 226, .07); }
-  :is(.hero, .sp-hero) .btn-line:active:not(:disabled, .is-loading) { background: rgba(244, 237, 226, .14); }
+  :is(.hero, .sp-hero, .scene) .gt { color: var(--hot); }
+  /* nadpis jednou barvou: oranžová druhá půlka nadpisu působí jako šablona (span.gt v h1 zůstává jen kvůli zalomení) */
+  :is(.hero, .sp-hero) h1 .gt { color: inherit; }
+  :is(.hero, .sp-hero, .scene) .btn-line { background: transparent; color: var(--ink); border-color: rgba(244, 237, 226, .34); }
+  :is(.hero, .sp-hero, .scene) .btn-line:hover { border-color: var(--ink); background: rgba(244, 237, 226, .07); }
+  :is(.hero, .sp-hero, .scene) .btn-line:active:not(:disabled, .is-loading) { background: rgba(244, 237, 226, .14); }
 
   /* přehlídka dem (components/Reel.astro): snímek v okně prohlížeče (8 sloupců) a seznam systémů s popisem vybraného
      (4 sloupce); stojí vždy na tmavé scéně výše (barvy --ink, --edge) */
   .reel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); margin-top: 40px; transition: --zare .7s ease; }
   /* okno je vysoké jako pravý sloupec: snímek má aspoň 16:10, a kdyby byl sloupec vyšší, roste s ním (ořízne se vpravo) */
   .reel-frame { grid-column: span 8; display: flex; flex-direction: column; position: relative; border-radius: 18px; background: #0a1411; box-shadow: 0 0 0 1px var(--edge), 0 40px 80px -36px rgba(0, 0, 0, .85); }
-  .reel-frame::before { content: ""; position: absolute; inset: 8% 6% -6%; z-index: -1; border-radius: 50%; background: var(--zare); opacity: .34; filter: blur(72px); pointer-events: none; }
   .reel-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--edge); }
-  .reel-bar i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: rgba(244, 237, 226, .16); }
-  .reel-url { margin-left: 10px; min-width: 0; max-width: 340px; padding: 3px 12px; border-radius: 7px; background: rgba(244, 237, 226, .07); font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reel-url { min-width: 0; max-width: 340px; padding: 3px 12px; border-radius: 7px; background: rgba(244, 237, 226, .07); font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reel-live { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #8fe0bd; white-space: nowrap; }
   .reel-live-x { margin-left: -4px; }
-  .reel-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 0 3px rgba(61, 220, 151, .2); }
+  .reel-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3ddc97; }
   .reel-screens { flex: 1 0 auto; position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 0 0 18px 18px; background: #0a1411; }
   .reel-shot { position: absolute; inset: 0; display: block; }
   .reel-shot[hidden] { display: none; }
@@ -188,17 +165,15 @@
   .reel-side { grid-column: span 4; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 20px; background: rgba(244, 237, 226, .045); border: 1px solid var(--edge); }
   .reel-tabs { display: flex; flex-direction: column; gap: 0; }
   .reel-tabs [role="tab"] { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tab-h, 44px); padding: 6px 16px 6px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-weight: 700; font-size: 15px; text-align: left; cursor: pointer; }
-  .reel-tabs [role="tab"]::after { content: ""; flex: none; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+  .reel-tabs [role="tab"]::after { content: ""; flex: none; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
   .reel-tabs [role="tab"]:hover { color: var(--ink); background: rgba(244, 237, 226, .06); }
   .reel-tabs [role="tab"][aria-selected="true"] { background: #fff; color: var(--navy); }
-  .reel-n { flex: none; min-width: 22px; font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--ink-3); }
-  [aria-selected="true"] > .reel-n { color: var(--orange-lg); }
   /* myš: řádky seznamu nižší (na dotyku zůstává 44 px) */
   @media (hover: hover) and (pointer: fine) { .reel-tabs { --tab-h: 40px; } }
   .reel-panels { display: grid; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--edge); }
   .reel-info { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 12px 4px; }
   .reel-info[hidden] { display: flex !important; visibility: hidden; }
-  .reel-info h3 { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.03em; line-height: 1.25; color: var(--ink); }
+  .reel-info h3 { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: -.018em; line-height: 1.25; color: var(--ink); }
   .reel-info p { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
   .reel-info .btn { margin-top: 4px; }
   .reel-info .reel-pro { font-size: 13px; color: var(--ink-2); }

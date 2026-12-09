@@ -20,7 +20,7 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 | Ceny, názvy, popisy a ikony služeb – cena (`od`) se odtud propíše všude: stránky služeb, úvodní stránka, kalkulačka, časté otázky, články, 404, JSON-LD, patička, karty „Další služby“ a „Mohlo by vás zajímat“ (v textech `castka("web")`, v řetězcích `castkaText("web")`) | `web/src/data/sluzby.ts` |
 | Reference (velké karty Zadání / Řešení / Přínos a malé náhledy) | `web/src/data/reference.ts`; na stránce `<RefCase id="…" />`, `<RefThumb id="…" />` |
 | Archiv starších projektů (web dnes vypadá jinak nebo už neběží): stránka `/archiv/` se snímkem z doby předání, bez odkazu na dnešní web, `noindex` a mimo sitemap; odkazy „Starší projekty v archivu“ pod referencemi | `archiv: { stav, text }` u reference v `web/src/data/reference.ts` (RefCase a RefThumb archivovanou odmítnou, build spadne); stránka `web/src/pages/archiv/index.astro` |
-| Ukázky: klikací dema (přehlídka v úvodu hlavní stránky a Vývoje aplikací, kotva `#ukazky`; na Správě IT jen demo správy IT, kotva `#ukazka`; na Tvorbě webu hotové weby a na Tvorbě e-shopu e-shop a konfigurátor) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts` (`zare` = barva záře za snímkem v přehlídce), weby a e-shopy `web/src/data/weby.ts` (snímek živého webu 1440×900 při 2×; jen weby, které pořád vypadají jako můj návrh – postup v hlavičce); přehlídka `web/src/components/Reel.astro` (styl `.reel` v `base.css`, přepínání `web/src/scripts/reel.js`, vkládá ho komponenta), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
+| Ukázky: klikací dema (hlavní stránka: penzion demo v úvodu, ostatní v přehlídce hned pod ním, sekce `#ukazky`; přehlídka v úvodu Vývoje aplikací, kotva `#ukazky`; na Správě IT jen demo správy IT, kotva `#ukazka`; na Tvorbě webu hotové weby a na Tvorbě e-shopu e-shop a konfigurátor) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts` (`zare` = barevná tečka u oboru v seznamu přehlídky), weby a e-shopy `web/src/data/weby.ts` (snímek živého webu 1440×900 při 2×; jen weby, které pořád vypadají jako můj návrh – postup v hlavičce); přehlídka `web/src/components/Reel.astro` (styl `.reel` v `base.css`, přepínání `web/src/scripts/reel.js`, vkládá ho komponenta), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
 | Časté otázky (jedna sada pro celý web; na stránce i v JSON-LD) | `web/src/data/otazky.ts`; stránka si je vybírá `otazky([...])` |
 | Články: kategorie, nadpis, popis, datum, doba čtení, související, výzva na konci (`cta`), okno při odchodu (`nabidka`) | `web/src/data/clanky.ts`; text článku v `web/src/pages/clanky/<slug>/index.astro` |
 | Telefon, e-mail, odkazy, IČO (v `.astro` stránkách vždy přes konstanty, ne napevno), štítek volné kapacity (`VOLNA_KAPACITA`) | `web/src/data/site.ts` |
@@ -91,18 +91,27 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 
 ### Úvod stránek
 
-- Všechny stránky kromě ochrany údajů a 404 začínají stejnou tmavou scénou (`:is(.hero, .sp-hero)` v `base.css`:
-  podklad, záře, tečky, světlé barvy `--ink`, oranžová `--hot`). Hlavní stránka: nadpis přes celou šířku a přehlídka dem;
-  služby: úvod vlevo, skleněné shrnutí vpravo (`ServiceSum.astro`), Vývoj aplikací a Správa IT pod tím přehlídku;
+- Všechny stránky kromě ochrany údajů a 404 začínají stejnou tmavou scénou (`:is(.hero, .sp-hero, .scene)` v `base.css`:
+  rovná tmavá plocha bez barevných skvrn a tečkované mřížky, světlé barvy `--ink`, oranžová `--hot`). Nadpis má jednu
+  barvu (`span.gt` v `h1` je jen kvůli zalomení), tlačítka bez oranžové záře – prvky, podle kterých se pozná šablona.
+- Hlavní stránka: penzion demo jako hlavní ukázka na fotce chaty, kterou má demo za sklem. Úvod je přesně jedna obrazovka
+  (`height: 100svh`, nejvýš 1200 px; na telefonu se protáhne, aby ze snímku zůstalo aspoň 300 px): nahoře nadpis a nabídka
+  s tlačítky „Domluvit 15min hovor“ a „Vyzkoušet demo penzionu“, pod tím snímek dema přes celou šířku, dole zprůhledněný.
+  Obrázky v `web/public/assets/uvod/`: `penzion-2400/1600/1200.webp` (demo 1440×900 při 2× s `?theme=dark`, bez lišty
+  „Chci takový systém“), `penzion-mobil-1170/780.webp` (mobil 390×844 při 3×, horních 1560 px), `chata-1920.webp`
+  a `chata-mobil-900.webp` (fotka z `projekty/penzion-demo/frontend/public/wall/`, Ezra Jeffrey-Comeau, licence Unsplash).
+  Pod úvodem tmavá sekce `.scene#ukazky` s přehlídkou ostatních dem.
+- Služby: úvod vlevo, skleněné shrnutí vpravo (`ServiceSum.astro`), Vývoj aplikací a Správa IT pod tím přehlídku;
   články: jen záhlaví, text na světlé kartě pod ním (`Article.astro`).
 - Slova se spojovníkem v nadpisech se nelámou: `<span class="nw">` (u článků sám `bezZlomu()` z `lib/text.ts`).
 
 ### Animace
 
 - Jen `opacity` / `transform` (bez přepočtu rozvržení), s `prefers-reduced-motion: reduce` se nic nehýbe a nic není schované.
-- Úvod (hlavní stránka `.hero-top > *` a přehlídka `.reel`, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
+- Úvod (hlavní stránka `.hero-title > *`, `.hero-act` a snímek `.hero-shot`, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
   jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP). Přepnutí dema v přehlídce snímek jen prolne
-  (Web Animations v `reel.js`), první snímek se načítá hned (`fetchpriority=high`, preload v `index.astro`).
+  (Web Animations v `reel.js`). Snímek penzionu v úvodu hlavní stránky se načítá hned (`fetchpriority=high`, preload
+  zvlášť pro počítač a telefon v `index.astro`).
 - Mikrointerakce (stisk tlačítek, přejíždějící přepínače, zvýraznění formuláře po kliknutí) jsou ve sdílené vrstvě
   `assets/motion.css` a `motion.js` na všech stránkách.
 - Objevení při posouvání: hlavní stránka třída `.rv` (skrývá se jen s `html.js`), podstránky a články ji `lead.js`
@@ -115,6 +124,8 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 
 - Telefon 723 793 510 je v hlavičce (na úzkých podstránkách jen v liště dole), v úvodu stránek, v liště na mobilu, u formuláře,
   v patičce, v JSON-LD (`telephone`) a v podpisu potvrzovacího e-mailu. Kliknutí se měří jako `cta_click` s `*_tel`.
+- Nadpisy i text jsou v Manrope (`--display` a `--sans`), široký Unbounded zůstal jen pro logo WebTitan (`--brand-font`).
+  Hlavní stránka proto přednačítá Manrope včetně češtiny a z Unbounded jen základní latinku.
 - Písma v `assets/fonts` jsou zmenšená jen na znaky češtiny a slovenštiny (Unbounded 71 → 40 kB, Manrope 34 → 22 kB);
   `unicode-range` v `fonts.css` i ve vložených `@font-face` (hlavní stránka, 404, zásady) odpovídá obsahu souborů.
   Náhradní písma `Unbounded Fallback` / `Manrope Fallback` (Arial zvětšený na stejnou šířku) brání poskakování stránky.

@@ -11,7 +11,7 @@ import RefThumb from "../components/RefThumb.astro";
 import OthersCard from "../components/OthersCard.astro";
 import Reel from "../components/Reel.astro";
 import { ZADAVATELE } from "../data/reference";
-import { NAVRHY, demaOnline, demaSady, nazevDema } from "../data/ukazky";
+import { DEMA, NAVRHY, demaOnline, demaSady, nazevDema } from "../data/ukazky";
 import Base from "../layouts/Base.astro";
 import Sprite from "../components/Sprite.astro";
 import Nav from "../components/Nav.astro";
@@ -30,9 +30,14 @@ const KLIENTI = ["Fitness Ural", "GP Rooms", "Hostel Loket", "Penzion Loket", "S
 const faq = otazky(["jak-probiha-15min-hovor", "kde-pusobite-muzeme-potkat", "kolik-bude-stat", "delate-mobilni-aplikace", "nemam-presne-zadani-vadi", "jak-dlouho-trva", "komu-patri-aplikace-web", "umite-prevzit-data-excelu", "budu-si-moci-web", "napojite-ucetnictvi-platby-nebo", "postarate-hosting-provoz", "co-stane-po-odeslani"]);
 const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#faq", ...faqLd(faq) });
 
-/** První demo přehlídky v úvodu (components/Reel.astro) – jeho snímek je největší obrázek první obrazovky, proto preload. */
-const uvodniDemo = demaOnline()[0];
-const uvodniSnimek = (w: number) => `/assets/ukazky/${uvodniDemo.obrazek}-${w}.webp`;
+/** Hlavní ukázka v úvodu: penzion demo (snímky v public/assets/uvod/, pozadí úvodu je fotka chaty z dema).
+ *  Ostatní běžící dema jsou v přehlídce hned pod úvodem (#ukazky). */
+const penzion = DEMA.find((d) => d.id === "penzion")!;
+const dalsiDema = demaOnline().filter((d) => d.id !== penzion.id).map((d) => d.id);
+const UVOD = "/assets/uvod";
+const uvodSrcset = [1200, 1600, 2400].map((w) => `${UVOD}/penzion-${w}.webp ${w}w`).join(", ");
+const uvodSizes = "(max-width: 1240px) calc(100vw - 48px), 1192px";
+const uvodMobilSrcset = [780, 1170].map((w) => `${UVOD}/penzion-mobil-${w}.webp ${w}w`).join(", ");
 /** Odkazy „Hotový systém“ u sady návrhů – jen na dema, která běží. Víc systémů → odkaz s názvem každého. */
 const hotoveSystemy = (ids: string[]) => {
   const dema = demaOnline(ids);
@@ -49,38 +54,52 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   css={homeCss}
   jsonLd={jsonLd}
 >
-<link slot="head" rel="preload" as="image" href={uvodniSnimek(1600)} imagesrcset={`${uvodniSnimek(800)} 800w, ${uvodniSnimek(1600)} 1600w`} imagesizes="(max-width: 1080px) calc(100vw - 32px), 790px" type="image/webp" fetchpriority="high">
+<link slot="head" rel="preload" as="image" imagesrcset={uvodSrcset} imagesizes={uvodSizes} media="(min-width: 641px)" type="image/webp" fetchpriority="high">
+<link slot="head" rel="preload" as="image" imagesrcset={uvodMobilSrcset} imagesizes="calc(100vw - 32px)" media="(max-width: 640px)" type="image/webp" fetchpriority="high">
 <Sprite variant="home" />
 
 <Nav variant="home" />
 
 <main>
-  <!-- ================= HERO: kdo jsem, co dělám, a hned přehlídka posledních dem (components/Reel.astro) ================= -->
+  <!-- ================= HERO: penzion demo jako hlavní ukázka, na fotce chaty, kterou má demo za sklem.
+       Nahoře nadpis (vlevo) a nabídka s tlačítky (vpravo), pod tím snímek dema přes celou šířku, dole zprůhledněný.
+       Na telefonu snímek mobilní verze dema. Snímek je odkaz na demo jen pro myš (stejný odkaz je v tlačítku). ================= -->
   <section class="hero" id="hero">
     <div class="wrap">
-      <div class="hero-top">
-        <p class="hero-who">
-          <span class="avatar sm" role="img" aria-label="Jan Šporek"></span>
-          <span><b>Jan Šporek</b> · vývojář na volné noze, Sokolov</span>
-          {VOLNA_KAPACITA && <span class="cap-badge">{VOLNA_KAPACITA}</span>}
-        </p>
-        <h1>Aplikace, weby a&nbsp;<span class="nw">e-shopy</span> na&nbsp;míru. <span class="gt">Hezčí, než čekáte.</span></h1>
-        <div class="hero-row">
-          <p class="lead">Systém pro dílnu, rezervace pro penzion nebo e-shop – všechno navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena předem: aplikace od&nbsp;<Fragment set:html={castka("app")} />, web od&nbsp;<Fragment set:html={castka("web")} />.</p>
-          <div class="hero-act">
-            <div class="dual">
-              <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
-              <a href="#kontakt" class="btn btn-line" data-open="form" data-cta="hero_form">Poslat poptávku <span class="arr">→</span></a>
-            </div>
-            <p class="micro">
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>Ozvu se do 24 hodin v&nbsp;pracovní dny</span>
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Karlovarský a&nbsp;Plzeňský kraj</span>
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><a href={`tel:${PHONE}`} data-cta="hero_tel" set:html={PHONE_SHORT}></a></span>
-            </p>
+      <div class="hero-head">
+        <div class="hero-title">
+          <p class="hero-who">
+            <span class="avatar sm" role="img" aria-label="Jan Šporek"></span>
+            <span><b>Jan Šporek</b> · vývojář na volné noze, Sokolov</span>
+            {VOLNA_KAPACITA && <span class="cap-badge">{VOLNA_KAPACITA}</span>}
+          </p>
+          <h1>Aplikace, weby a&nbsp;<span class="nw">e-shopy</span> na&nbsp;míru</h1>
+        </div>
+        <div class="hero-act">
+          <p class="lead">Rezervace pro penzion, systém pro dílnu nebo e-shop – navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena předem: aplikace od&nbsp;<Fragment set:html={castka("app")} />, web od&nbsp;<Fragment set:html={castka("web")} />.</p>
+          <div class="dual">
+            <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
+            <a href={penzion.url} class="btn btn-line" target="_blank" rel="noopener" data-cta="hero_demo">Vyzkoušet demo penzionu <span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
-      <Reel />
+      <a class="hero-shot" href={penzion.url} target="_blank" rel="noopener" data-cta="hero_shot" tabindex="-1" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 640px)" srcset={uvodMobilSrcset} sizes="calc(100vw - 32px)" width="1170" height="1560">
+          <img src={`${UVOD}/penzion-1600.webp`} srcset={uvodSrcset} sizes={uvodSizes} alt={penzion.alt} width="2880" height="1800" fetchpriority="high" decoding="async">
+        </picture>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= DALŠÍ DEMA: přehlídka ostatních běžících systémů (components/Reel.astro) ================= -->
+  <section class="sec scene" id="ukazky">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker">Živá dema</span><h2>Další systémy, které si můžete proklikat</h2></div>
+        <p>Každý běží na ukázkových datech a&nbsp;otevřete ho bez registrace. Klikněte v&nbsp;seznamu na obor, který je vám nejblíž.</p>
+      </div>
+      <Reel ids={dalsiDema} id="dema" label="Další systémy – živá dema" />
     </div>
   </section>
 
