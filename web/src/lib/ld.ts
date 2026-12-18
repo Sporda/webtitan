@@ -62,12 +62,16 @@ export const serviceLd = (s: ServiceLd) => ({
   }),
 });
 
-/** Rozcestník článků: blog se seznamem článků (nejnovější první). */
-export const blogLd = (description: string, posts: { path: string; headline: string; published: string }[]) => ({
+/** Rozcestník článků (výchozí) nebo aktualit: blog se seznamem zápisů (nejnovější první). */
+export const blogLd = (
+  description: string,
+  posts: { path: string; headline: string; published: string }[],
+  blog: { path: string; name: string } = { path: "/clanky/", name: "Články – WebTitan" },
+) => ({
   "@type": "Blog",
-  "@id": `${SITE_URL}/clanky/#blog`,
-  name: "Články – WebTitan",
-  url: `${SITE_URL}/clanky/`,
+  "@id": `${SITE_URL}${blog.path}#blog`,
+  name: blog.name,
+  url: SITE_URL + blog.path,
   inLanguage: "cs",
   description,
   publisher: { "@id": PROVIDER["@id"] },
@@ -76,9 +80,10 @@ export const blogLd = (description: string, posts: { path: string; headline: str
 
 export interface ArticleLdInput { path: string; headline: string; description: string; published: string; modified?: string }
 
-export const articleLd = (a: ArticleLdInput) => ({
+export const articleLd = (a: ArticleLdInput, blogPath = "/clanky/") => ({
   "@type": "BlogPosting",
   "@id": `${SITE_URL}${a.path}#clanek`,
+  isPartOf: { "@id": `${SITE_URL}${blogPath}#blog` },
   headline: a.headline,
   description: a.description,
   datePublished: a.published,

@@ -12,6 +12,10 @@ import OthersCard from "../components/OthersCard.astro";
 import Reel from "../components/Reel.astro";
 import { ZADAVATELE } from "../data/reference";
 import { DEMA, NAVRHY, demaOnline, demaSady, nazevDema } from "../data/ukazky";
+import { UVOD_SNIMKY, type SnimekUvodu } from "../data/uvod";
+import { AKTUALITY } from "../data/aktuality";
+import AktualitaCard from "../components/AktualitaCard.astro";
+import heroJs from "../scripts/hero.js?raw";
 import Base from "../layouts/Base.astro";
 import Sprite from "../components/Sprite.astro";
 import Nav from "../components/Nav.astro";
@@ -30,14 +34,23 @@ const KLIENTI = ["Fitness Ural", "GP Rooms", "Hostel Loket", "Penzion Loket", "S
 const faq = otazky(["jak-probiha-15min-hovor", "kde-pusobite-muzeme-potkat", "kolik-bude-stat", "delate-mobilni-aplikace", "nemam-presne-zadani-vadi", "jak-dlouho-trva", "komu-patri-aplikace-web", "umite-prevzit-data-excelu", "budu-si-moci-web", "napojite-ucetnictvi-platby-nebo", "postarate-hosting-provoz", "co-stane-po-odeslani"]);
 const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#faq", ...faqLd(faq) });
 
-/** Hlavní ukázka v úvodu: penzion demo (snímky v public/assets/uvod/, pozadí úvodu je fotka chaty z dema).
- *  Ostatní běžící dema jsou v přehlídce hned pod úvodem (#ukazky). */
+/** Úvod: poslední projekty se samy střídají (data/uvod.ts, src/scripts/hero.js). První je penzion demo – jeho snímky
+ *  (public/assets/uvod/) se přednačítají, ostatní se stáhnou až po načtení stránky. Ostatní běžící dema jsou
+ *  v přehlídce hned pod úvodem (#ukazky). */
 const penzion = DEMA.find((d) => d.id === "penzion")!;
 const dalsiDema = demaOnline().filter((d) => d.id !== penzion.id).map((d) => d.id);
 const UVOD = "/assets/uvod";
+const UKAZKY = "/assets/ukazky";
 const uvodSrcset = [1200, 1600, 2400].map((w) => `${UVOD}/penzion-${w}.webp ${w}w`).join(", ");
 const uvodSizes = "(max-width: 1240px) calc(100vw - 48px), 1192px";
 const uvodMobilSrcset = [780, 1170].map((w) => `${UVOD}/penzion-mobil-${w}.webp ${w}w`).join(", ");
+/** Pozadí snímku: fotka (na telefonu výřez na výšku) nebo tmavá plocha s tónem snímku. */
+const pozadi = (s: SnimekUvodu) => [
+  `--ton: ${s.ton}`,
+  ...(s.pozadi ? [`--bg: url(${UVOD}/${s.pozadi.soubor}-1920.webp)`, `--bg-m: url(${UVOD}/${s.pozadi.soubor}-mobil-900.webp)`, `--pos: ${s.pozadi.pozice}`, `--pos-m: ${s.pozadi.poziceMobil}`] : []),
+].join("; ");
+/** Titulek po slovech (slova se při přepnutí vysunou zespodu); &nbsp; drží slova pohromadě i tady. */
+const poSlovech = (html: string) => html.split(" ").map((w) => `<span class="w"><span>${w}</span></span>`).join(" ");
 /** Odkazy „Hotový systém“ u sady návrhů – jen na dema, která běží. Víc systémů → odkaz s názvem každého. */
 const hotoveSystemy = (ids: string[]) => {
   const dema = demaOnline(ids);
@@ -61,10 +74,14 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
 <Nav variant="home" />
 
 <main>
-  <!-- ================= HERO: penzion demo jako hlavní ukázka, na fotce chaty, kterou má demo za sklem.
-       Nahoře nadpis (vlevo) a nabídka s tlačítky (vpravo), pod tím snímek dema přes celou šířku, dole zprůhledněný.
-       Na telefonu snímek mobilní verze dema. Snímek je odkaz na demo jen pro myš (stejný odkaz je v tlačítku). ================= -->
+  <!-- ================= HERO: nahoře nadpis (vlevo) a nabídka s tlačítky (vpravo), pod tím poslední projekty, které se
+       samy střídají (data/uvod.ts, src/scripts/hero.js): snímek přes celou šířku, dole zprůhledněný, v jeho spodní části
+       popis s odkazem a lišta s průběhem a tlačítkem zastavit. Pozadí úvodu se mění se snímkem.
+       Snímek je odkaz jen pro myš (stejný odkaz je v popisu). Bez JavaScriptu je vidět jen první snímek. ================= -->
   <section class="hero" id="hero">
+    <div class="hs-bgs" aria-hidden="true">
+      {UVOD_SNIMKY.map((s, i) => <div class={i ? "hs-bg" : "hs-bg is-on"} style={pozadi(s)} hidden={i > 0}></div>)}
+    </div>
     <div class="wrap">
       <div class="hero-head">
         <div class="hero-title">
@@ -79,16 +96,54 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <p class="lead">Rezervace pro penzion, systém pro dílnu nebo e-shop – navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena předem: aplikace od&nbsp;<Fragment set:html={castka("app")} />, web od&nbsp;<Fragment set:html={castka("web")} />.</p>
           <div class="dual">
             <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
-            <a href={penzion.url} class="btn btn-line" target="_blank" rel="noopener" data-cta="hero_demo">Vyzkoušet demo penzionu <span class="arr" aria-hidden="true">↗</span></a>
+            <a href="#ukazky" class="btn btn-line" data-cta="hero_demo">Proklikat živá dema <span class="arr" aria-hidden="true">↓</span></a>
           </div>
         </div>
       </div>
-      <a class="hero-shot" href={penzion.url} target="_blank" rel="noopener" data-cta="hero_shot" tabindex="-1" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 640px)" srcset={uvodMobilSrcset} sizes="calc(100vw - 32px)" width="1170" height="1560">
-          <img src={`${UVOD}/penzion-1600.webp`} srcset={uvodSrcset} sizes={uvodSizes} alt={penzion.alt} width="2880" height="1800" fetchpriority="high" decoding="async">
-        </picture>
-      </a>
+      <div class="hs" role="region" aria-roledescription="carousel" aria-label="Poslední projekty">
+        <div class="hs-shots">
+          {UVOD_SNIMKY.map((s, i) => (
+            <a class={i ? "hs-shot" : "hs-shot is-on"} href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_shot_${s.id}`} tabindex="-1" aria-hidden="true" hidden={i > 0} style={s.vyrez ? `--vyrez: ${s.vyrez}` : undefined}>
+              <span class="hs-in">
+                {i === 0 ? (
+                  <picture>
+                    <source media="(max-width: 640px)" srcset={uvodMobilSrcset} sizes="calc(100vw - 32px)" width="1170" height="1560">
+                    <img src={`${UVOD}/penzion-1600.webp`} srcset={uvodSrcset} sizes={uvodSizes} alt={s.alt} width="2880" height="1800" fetchpriority="high" decoding="async">
+                  </picture>
+                ) : (
+                  <img src={`${UKAZKY}/${s.obrazek}-1600.webp`} srcset={`${UKAZKY}/${s.obrazek}-800.webp 800w, ${UKAZKY}/${s.obrazek}-1600.webp 1600w`} sizes={uvodSizes} alt={s.alt} width="1600" height="1000" loading="lazy" decoding="async">
+                )}
+              </span>
+              {s.cislo && <span class="hs-num"><b set:html={s.cislo.hodnota} /><span set:html={s.cislo.popis} /></span>}
+            </a>
+          ))}
+        </div>
+        <div class="hs-deck">
+          <div class="hs-caps" aria-live="off">
+            {UVOD_SNIMKY.map((s, i) => (
+              <div class="hs-cap" id={`hs-p-${s.id}`} role="tabpanel" aria-roledescription="slide" aria-label={`${i + 1} z ${UVOD_SNIMKY.length}`} hidden={i > 0}>
+                <span class="hs-k" set:html={s.druh} />
+                <p class="hs-t" set:html={poSlovech(s.titulek)} />
+                <a class="hs-go link-cta" href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_slide_${s.id}`}>{s.odkaz.text} <span class="arr" aria-hidden="true">{s.odkaz.ven ? "↗" : "→"}</span></a>
+              </div>
+            ))}
+          </div>
+          <div class="hs-ctrl">
+            <button type="button" class="hs-play" aria-label="Zastavit přepínání projektů" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hs-i-pause" d="M8.5 5.5v13M15.5 5.5v13" /><path class="hs-i-play" d="M8 5.2v13.6L19 12z" /></svg>
+            </button>
+            <div class="hs-rail" role="tablist" aria-label="Poslední projekty">
+              {UVOD_SNIMKY.map((s, i) => (
+                <button type="button" role="tab" id={`hs-t-${s.id}`} aria-controls={`hs-p-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0} data-id={s.id}>
+                  <span class="hs-bar" aria-hidden="true"><i></i></span>
+                  <span class="hs-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <span class="hs-l">{s.stitek}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -445,6 +500,18 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         <a href="#kontakt" class="btn btn-line" data-open="form" data-cta="refs_form">Poslat poptávku</a>
         <small>Ukážu vám i&nbsp;další projekty podobné tomu vašemu. Starší weby jsou v&nbsp;<a href="/archiv/" data-cta="refs_archiv">archivu</a>.</small>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= AKTUALITY: tři nejnovější zápisy z data/aktuality.ts, všechny na /aktuality/ ================= -->
+  <section class="sec" id="aktuality">
+    <div class="wrap">
+      <div class="head rv">
+        <div><span class="kicker gt">Aktuality</span><h2>Na čem jsem pracoval naposledy</h2></div>
+        <p>Údržba a&nbsp;zálohy webů, modernizace a&nbsp;nové funkce aplikací. Krátké zápisy s&nbsp;výsledkem v&nbsp;číslech.</p>
+      </div>
+      <div class="news-grid">{AKTUALITY.slice(0, 3).map((a, i) => <div class="rv" style={`--d: ${i * 0.06}s`}><AktualitaCard a={a} /></div>)}</div>
+      <p class="news-more rv"><a href="/aktuality/" class="link-cta" data-cta="news_all">Všechny aktuality <span class="arr" aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
@@ -1081,5 +1148,6 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     </p>
   </div>
 </dialog>
+<script is:inline set:html={minJs(heroJs, "hero.js")}></script>
 <script is:inline set:html={minJs(homeJs, "home.js")}></script>
 </Base>

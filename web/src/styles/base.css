@@ -125,6 +125,25 @@
   .case .tech.ref-pro { margin-top: 4px; }
   .thumb .ref-pro { padding: 0 16px 14px; margin-top: -6px; font-size: 12.5px; font-weight: 600; color: var(--dim); }
 
+  /* aktuality (components/AktualitaCard.astro): úvodní stránka, rozcestník /aktuality/ a „Další zápisy“ pod zápisem.
+     Na rozcestníku (.news-all) je nejnovější zápis přes celou šířku. */
+  .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .news { padding: clamp(20px, 2.4vw, 28px); display: flex; flex-direction: column; gap: 10px; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+  .news:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .news-meta { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 700; color: var(--dim); }
+  .news-meta time { color: var(--navy); font-weight: 800; }
+  .news-meta span { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-ink); }
+  .news-t { font-family: var(--display); font-weight: 800; font-size: clamp(18px, 1.7vw, 20px); letter-spacing: -.02em; line-height: 1.28; text-wrap: balance; }
+  .news-p { color: var(--muted); font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .news em { margin-top: auto; padding-top: 4px; font-style: normal; font-weight: 800; color: var(--navy); font-size: 14.5px; }
+  .news em .arr { display: inline-block; transition: transform .2s; }
+  .news:hover em .arr { transform: translateX(3px); }
+  .news-all > :first-child { grid-column: 1 / -1; }
+  .news-all > :first-child .news-t { font-size: clamp(22px, 2.6vw, 30px); max-width: 30ch; }
+  .news-all > :first-child .news-p { font-size: 16.5px; max-width: 70ch; -webkit-line-clamp: unset; line-clamp: none; }
+  @media (max-width: 1000px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .news-grid { grid-template-columns: minmax(0, 1fr); } }
+
   /* ---------- tmavý úvod: hlavní stránka (.hero) i podstránky (.sp-hero) ----------
      Dema jsou tmavá „liquid glass“ rozhraní, na tmavém podkladu vyniknou. Plocha je rovná, bez skvrn a mřížky. */
   @property --zare { syntax: "<color>"; inherits: true; initial-value: #ff6b3d; }

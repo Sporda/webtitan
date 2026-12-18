@@ -46,7 +46,7 @@
   .brand { display: flex; align-items: center; gap: 10px; font-family: var(--brand-font); font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; min-height: 44px; }
 
   
-  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; color: var(--muted); transition: color .2s, background .2s; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 999px; color: var(--muted); white-space: nowrap; transition: color .2s, background .2s; }
 
   /* ---------- úvod: tmavá scéna jako na hlavní stránce (barvy --ink, --hot, --edge v base.css) ----------
      Vlevo úvod (nadpis, text, jistoty, tlačítka), vpravo skleněný panel se shrnutím (components/ServiceSum.astro);
@@ -205,7 +205,8 @@
   .mbar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 70; display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 999px; background: rgba(250, 246, 239, .96); border: 1px solid var(--line); box-shadow: 0 18px 40px -16px rgba(31, 61, 52, .4); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   .mbar .btn { min-height: 46px; padding: 10px 16px; font-size: 14px; }
 
-  @media (max-width: 1180px) { .brand small { display: none; } .links a { padding: 0 9px; } }
+  /* hlavička: pod 1300 px zůstane samotné logo bez „· Jan Šporek“, jinak by se odkazy nevešly */
+  @media (max-width: 1300px) { .brand small { display: none; } }
   @media (max-width: 1080px) {
     .hero-grid, .price-card { grid-template-columns: 1fr; }
     .hero-grid { gap: 36px; }

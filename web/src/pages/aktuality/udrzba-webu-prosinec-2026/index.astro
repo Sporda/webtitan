@@ -1,0 +1,28 @@
+---
+import Aktualita from "../../../layouts/Aktualita.astro";
+---
+<Aktualita slug="udrzba-webu-prosinec-2026">
+<h2>Jak údržba probíhá</h2>
+<p>U&nbsp;všech čtyř webů stejný postup, jen nástroje se liší podle hostingu:</p>
+<ol class="list">
+<li><strong>Záloha před jakoukoli změnou</strong> – databáze i&nbsp;soubory, uložené mimo hosting. Záloha se ověří (archiv jde otevřít, počty řádků v&nbsp;tabulkách sedí). Bez ní se nepokračuje.</li>
+<li><strong>Stav před aktualizací</strong> – všechny stránky ze sitemapy: odpověď serveru, text a&nbsp;snímek na počítači i&nbsp;na mobilu.</li>
+<li><strong>Aktualizace</strong> – velká verze WordPressu nejdřív nanečisto na kopii webu, teprve pak na ostrém webu.</li>
+<li><strong>Kontrola po</strong> – stejné stránky znovu a&nbsp;porovnání s&nbsp;tím, co bylo před aktualizací. Každý rozdíl ve snímcích projdu.</li>
+</ol>
+<h2>Co se na kterém webu dělo</h2>
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>Web</th><th>Aktualizace</th><th>Kontrola po</th></tr></thead>
+<tbody>
+<tr><td><b>Markop Okna</b></td><td>WordPress 7.1.5 → 7.2 (nanečisto už 14.&nbsp;12.), 7&nbsp;pluginů, šablony</td><td>270 z&nbsp;270 adres v&nbsp;pořádku, žádná chyba PHP, 48 snímků bez změny výšky</td></tr>
+<tr><td><b>Fitness URAL</b></td><td>2 pluginy, nejdřív na testovacím webu; před tím kontrola souborů na serveru proti oficiálním součtům WordPressu</td><td>105 stránek s&nbsp;textem beze změny, snímky na počítači i&nbsp;mobilu</td></tr>
+<tr><td><b>Penzion Ve Skále</b></td><td>WordPress 7.1.5 → 7.2, 9&nbsp;pluginů – 2&nbsp;329 souborů nahraných balíkem, režim údržby 1,5&nbsp;s</td><td>588 stránek ve třech jazycích, 537 stylů, skriptů a&nbsp;obrázků, rezervace na všech stránkách, kde má být</td></tr>
+<tr><td><b>Sokolov Ubytování</b></td><td>WordPress 7.1.5 → 7.2, 7&nbsp;pluginů, překlady</td><td>snímky před a&nbsp;po pixelově shodné</td></tr>
+</tbody>
+</table>
+</div>
+<h2>Úklid u&nbsp;Markop Okna</h2>
+<p>Každý plugin a&nbsp;šablona na serveru – i&nbsp;vypnuté – je další věc, kterou je potřeba aktualizovat, a&nbsp;další místo, kudy se dá na web dostat. U&nbsp;Markop Okna zůstaly po přechodu na novou šablonu nepoužívané kusy, tak jsem je po zkoušce na kopii webu smazal: 8&nbsp;pluginů a&nbsp;13 šablon. Na webu teď běží 5&nbsp;pluginů a&nbsp;příští údržba bude kratší.</p>
+<div class="callout"><p>Měsíční údržba webu na WordPressu u&nbsp;mě znamená zálohu, aktualizace a&nbsp;kontrolu všech stránek, ne jen kliknutí na „Aktualizovat vše“. Klient dostane krátkou zprávu, co se změnilo.</p></div>
+</Aktualita>

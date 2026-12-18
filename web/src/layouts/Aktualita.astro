@@ -1,0 +1,72 @@
+---
+// Zápis v Aktualitách: tmavé záhlaví jako u článků (drobečky, projekt a druh práce, nadpis, perex, datum), pod ním
+// světlá karta s výsledkem v číslech, textem zápisu (slot), odkazem na výsledek a výzvou ke službě, pod ní tři další
+// aktuality a kontaktní sekce. Údaje zápisu jsou v data/aktuality.ts.
+import Sub from "./Sub.astro";
+import Crumbs from "../components/Crumbs.astro";
+import CtaPair from "../components/CtaPair.astro";
+import AktualitaCard from "../components/AktualitaCard.astro";
+import { AKTUALITY, aktualita } from "../data/aktuality";
+import { sluzba } from "../data/sluzby";
+import { graph, articleLd, crumbsLd } from "../lib/ld";
+import { plain, datumCesky, bezZlomu } from "../lib/text";
+
+interface Props { slug: string }
+const a = aktualita(Astro.props.slug);
+const s = sluzba(a.sluzba);
+const path = `/aktuality/${a.slug}/`;
+const description = plain(a.perex);
+const crumbs: [string, string][] = [["Domů", "/"], ["Aktuality", "/aktuality/"], [a.nazev, path]];
+const jsonLd = graph(
+  articleLd({ path, headline: plain(a.titulek), description, published: a.datum }, "/aktuality/"),
+  crumbsLd(crumbs),
+);
+/** Kontaktní sekce: téma poptávky podle služby (stejné názvy jako ve formulářích na úvodní stránce). */
+const TEMA = { app: "Aplikace na míru", mob: "Mobilní aplikace", web: "Web", shop: "E-shop", srv: "Správa serveru", it: "Správa IT a sítí" } as const;
+const dalsi = AKTUALITY.filter((x) => x.slug !== a.slug).slice(0, 3);
+---
+<Sub
+  title={`${plain(a.nazev)} – aktuality | WebTitan`}
+  description={description}
+  path={path}
+  og={{ type: "article", title: plain(a.titulek), published: a.datum }}
+  jsonLd={jsonLd}
+  cta="news"
+  lead={{ heading: "Potřebujete něco podobného? Probereme to", topic: TEMA[a.sluzba], placeholder: "Např. máme web na WordPressu a nikdo se o něj pár let nestaral." }}
+  articles
+>
+  <section class="sp-hero post-hero">
+    <div class="wrap narrow">
+      <Crumbs items={crumbs} />
+      <header class="intro">
+        <div><span class="kicker" set:html={`${a.projekt} · ${a.druh}`}></span></div>
+        <h1 set:html={bezZlomu(a.titulek)}></h1>
+        <p class="lead" set:html={a.perex}></p>
+        <p class="post-meta"><span class="avatar" role="img" aria-label="Jan Šporek"></span><span>Jan Šporek</span><span><time datetime={a.datum}>{datumCesky(a.datum)}</time></span></p>
+      </header>
+    </div>
+  </section>
+  <section class="post-sec">
+    <div class="wrap narrow">
+      <article class="card post">
+        <dl class="nums">
+          {a.cisla.map((c) => <div><dt set:html={c.hodnota}></dt><dd set:html={c.popis}></dd></div>)}
+        </dl>
+        <slot />
+        {a.odkaz && <p class="news-link"><a class="btn btn-line" href={a.odkaz.url} target="_blank" rel="noopener" data-cta={`news_out_${a.slug}`}>{a.odkaz.text} <span class="arr" aria-hidden="true">↗</span></a></p>}
+        <div class="post-cta">
+          <b>Chcete totéž pro svůj web nebo firmu?</b>
+          <p><Fragment set:html={s.kratce} /> <a href={s.url}><Fragment set:html={s.nazev} /> – <Fragment set:html={s.cena} /></a></p>
+          <CtaPair track="news_inline" />
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec" id="dalsi">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker">Aktuality</span><h2>Další zápisy</h2></div></div>
+      <div class="news-grid">{dalsi.map((x) => <AktualitaCard a={x} />)}</div>
+      <p class="xs-home"><a href="/aktuality/" class="link-cta">Všechny aktuality <span class="arr" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+</Sub>

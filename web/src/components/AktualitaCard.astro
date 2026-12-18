@@ -1,0 +1,14 @@
+---
+// Karta aktuality (rozcestník /aktuality/, pás na úvodní stránce, „Další aktuality“ pod zápisem) – vše z data/aktuality.ts.
+// Styl .news je v base.css (stejný na úvodní stránce i podstránkách). h = úroveň nadpisu karty podle stránky.
+import type { Aktualita } from "../data/aktuality";
+import { datumCesky } from "../lib/text";
+interface Props { a: Aktualita; h?: "h2" | "h3" }
+const { a, h: H = "h3" } = Astro.props;
+---
+<a class="card news" href={`/aktuality/${a.slug}/`}>
+  <span class="news-meta"><time datetime={a.datum}>{datumCesky(a.datum)}</time><span set:html={`${a.projekt} · ${a.druh}`}></span></span>
+  <H class="news-t" set:html={a.titulek}></H>
+  <span class="news-p" set:html={a.perex}></span>
+  <em>Číst zápis <span class="arr" aria-hidden="true">→</span></em>
+</a>

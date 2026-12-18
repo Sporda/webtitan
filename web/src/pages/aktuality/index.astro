@@ -1,0 +1,43 @@
+---
+// Rozcestník aktualit: všechny zápisy z data/aktuality.ts, nejnovější nahoře.
+import Crumbs from "../../components/Crumbs.astro";
+import Sub from "../../layouts/Sub.astro";
+import AktualitaCard from "../../components/AktualitaCard.astro";
+import { AKTUALITY } from "../../data/aktuality";
+import { graph, blogLd, crumbsLd } from "../../lib/ld";
+import { plain } from "../../lib/text";
+
+const path = "/aktuality/";
+const description = "Na čem jsem pracoval naposledy: údržba a zálohy webů, modernizace starých WordPressů, nové funkce aplikací a správa IT. Krátké zápisy s výsledky v číslech.";
+const crumbs: [string, string][] = [["Domů", "/"], ["Aktuality", path]];
+const jsonLd = graph(
+  blogLd(description, AKTUALITY.map((a) => ({ path: `/aktuality/${a.slug}/`, headline: plain(a.titulek), published: a.datum })), { path, name: "Aktuality – WebTitan" }),
+  crumbsLd(crumbs),
+);
+---
+<Sub
+  title="Aktuality – na čem jsem pracoval naposledy | WebTitan"
+  description={description}
+  path={path}
+  og={{ title: "Aktuality – na čem jsem pracoval naposledy" }}
+  jsonLd={jsonLd}
+  cta="news"
+  lead={{ heading: "Potřebujete pomoct s&nbsp;webem nebo aplikací?", topic: "Zatím nevím", placeholder: "Např. máme web na WordPressu a nikdo se o něj pár let nestaral." }}
+  articles
+>
+  <section class="sp-hero">
+    <div class="wrap">
+      <Crumbs items={crumbs} />
+      <header class="intro">
+        <div><span class="kicker">Aktuality</span></div>
+        <h1>Na čem jsem pracoval naposledy</h1>
+        <p class="lead">Krátké zápisy z&nbsp;práce pro klienty: údržba a&nbsp;zálohy webů, modernizace, nové funkce aplikací a&nbsp;správa IT. U&nbsp;každého, co bylo potřeba, co jsem udělal a&nbsp;jak to dopadlo.</p>
+      </header>
+    </div>
+  </section>
+  <section class="sec arts-sec" id="seznam" aria-label="Seznam aktualit">
+    <div class="wrap">
+      <div class="news-grid news-all">{AKTUALITY.map((a) => <AktualitaCard a={a} h="h2" />)}</div>
+    </div>
+  </section>
+</Sub>

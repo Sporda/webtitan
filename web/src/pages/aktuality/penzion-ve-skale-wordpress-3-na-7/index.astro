@@ -1,0 +1,19 @@
+---
+import Aktualita from "../../../layouts/Aktualita.astro";
+---
+<Aktualita slug="penzion-ve-skale-wordpress-3-na-7">
+<h2>Co se stalo</h2>
+<p>Penzion Ve Skále má web ve třech jazycích s&nbsp;rezervacemi přes Previo a&nbsp;s&nbsp;topením, které se řídí podle obsazenosti pokojů. Běžel na WordPressu 3.9 z&nbsp;roku 2014 a&nbsp;PHP 5.3. Po přepnutí hostingu na PHP 8.5 web místo stránek vypsal chybu.</p>
+<p>Vrátit staré PHP by byla jen odložená potíž. Bylo potřeba web převést na současné verze – a&nbsp;přitom zachovat vzhled, texty i&nbsp;chování, na které jsou hosté zvyklí.</p>
+<h2>Co jsem udělal</h2>
+<ul class="list">
+<li><strong>WordPress 3.9 → 7</strong> a&nbsp;úpravy šablony z&nbsp;roku 2014, aby fungovala v&nbsp;PHP 8.</li>
+<li><strong>18 pluginů aktualizovaných</strong>, 6 nahrazených (nefungovaly v&nbsp;PHP 8, nebo je autoři stáhli kvůli bezpečnosti) a&nbsp;18 nepoužívaných odstraněných. Data z&nbsp;nahrazených pluginů jsem převedl.</li>
+<li><strong>Rezervace a&nbsp;napojení topení</strong> ověřené – rezervační okno, kalendář s&nbsp;dnešním datem i&nbsp;výstup pro řízení topení fungují jako dřív.</li>
+<li><strong>Kontrola zabezpečení</strong> po nasazení: aktualizace na nejnovější opravnou verzi, uzavřené soubory, které nemají být z&nbsp;webu vidět, a&nbsp;zákaz spouštění skriptů ve složce s&nbsp;obrázky.</li>
+</ul>
+<h2>Jak jsem ověřil, že web vypadá stejně</h2>
+<p>Snímky starého webu nikde nebyly. Starý web jsem proto spustil ze zálohy u&nbsp;sebe, na původních verzích, a&nbsp;porovnal s&nbsp;novým obrázek po obrázku – všech 568 stránek v&nbsp;češtině, němčině a&nbsp;angličtině. Kde se lišily, našel jsem příčinu ve změně chování nového WordPressu nebo pluginů a&nbsp;vrátil původní chování, bez zásahu do textů a&nbsp;šablony.</p>
+<p>Z&nbsp;568 stránek je 360 shodných na pixel. Zbytek se liší v&nbsp;tom, co se mění samo (snímek slideru, mapa, výška rezervačního okna), nebo tam, kde byl rozbitý starý web a&nbsp;nový je správně.</p>
+<p>Od té doby má web pravidelnou údržbu – v&nbsp;prosinci přešel na WordPress 7.2, viz <a href="/aktuality/udrzba-webu-prosinec-2026/">zápis z&nbsp;prosincové údržby</a>.</p>
+</Aktualita>

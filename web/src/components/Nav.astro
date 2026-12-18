@@ -16,6 +16,7 @@ const tel = `Zavolat ${PHONE_SHORT.replaceAll("&nbsp;", " ")}`;
           <a href="#ukazky">Ukázky</a>
           <a href="#sluzby">Ceny</a>
           <a href="#reference">Reference</a>
+          <a href="/aktuality/">Aktuality</a>
           <a href="#postup">Jak pracuji</a>
           <a href="#o-mne">O mně</a>
           <a href="#faq">Otázky</a>
@@ -32,9 +33,9 @@ const tel = `Zavolat ${PHONE_SHORT.replaceAll("&nbsp;", " ")}`;
           <a href="/#ukazky">Ukázky</a>
           <a href="/#sluzby">Služby a&nbsp;ceny</a>
           <a href="/#reference">Reference</a>
+          <a href="/aktuality/">Aktuality</a>
           <a href="/#postup">Jak pracuji</a>
           <a href="/#o-mne">O mně</a>
-          <a href="/#faq">Otázky</a>
         </nav>
         <a href={`tel:${PHONE}`} class="nav-tel" data-cta={`${cta}_nav_tel`} aria-label={tel}><svg aria-hidden="true"><use href="#i-phone"/></svg><span set:html={PHONE_SHORT}></span></a><a href="#poptat" class="btn btn-grad" data-mode="call" data-cta={`${cta}_nav`}><svg aria-hidden="true"><use href="#i-phone"/></svg><span class="l-long">Domluvit 15min hovor</span><span class="l-short">Domluvit hovor</span></a>
       </Fragment>

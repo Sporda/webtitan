@@ -1,0 +1,29 @@
+---
+import Aktualita from "../../../layouts/Aktualita.astro";
+---
+<Aktualita slug="markop-okna-rychlejsi-web">
+<h2>Výchozí stav</h2>
+<p>Web stál na WordPressu 6.9 a&nbsp;šabloně Avada 4 z&nbsp;roku 2016, která už dávno nedostávala aktualizace. V&nbsp;testu rychlosti na mobilu se úvodní stránka načítala osm sekund, menu se u&nbsp;části stránek vůbec neukázalo a&nbsp;text ve slideru byl useknutý. Část obrázků se nenačítala. A&nbsp;stará šablona by na současném PHP při uložení stránky v&nbsp;administraci spadla – web fungoval jen díky souborům, které si kdysi vygenerovala.</p>
+<h2>Co jsem udělal</h2>
+<ol class="list">
+<li><strong>Kopie webu u&nbsp;mě v&nbsp;počítači</strong> a&nbsp;snímky všech stránek z&nbsp;ostrého webu jako vzor.</li>
+<li><strong>Převod obsahu 24 stránek</strong> z&nbsp;kódů Avady do bloků WordPressu a&nbsp;nová šablona, změřená na původním webu: písma, barvy, šířky, mega menu s&nbsp;produkty, slider na úvodu.</li>
+<li><strong>Zkouška nanečisto na další kopii</strong> včetně návratu zpět, teprve pak přepnutí ostrého webu: PHP 8.5, WordPress 7.1.5, aktualizované pluginy.</li>
+<li><strong>Kontrola</strong> – všech 270 adres ze sitemapy, snímky před a&nbsp;po, měření rychlosti na pěti stránkách.</li>
+</ol>
+<h2>Výsledek</h2>
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>Měření (Lighthouse, medián ze 3 běhů)</th><th>Před</th><th>Po</th></tr></thead>
+<tbody>
+<tr><td>Průměrné skóre rychlosti – mobil</td><td>80</td><td><b>100</b></td></tr>
+<tr><td>Průměrné skóre rychlosti – počítač</td><td>91</td><td><b>100</b></td></tr>
+<tr><td>Úvodní stránka na mobilu</td><td>51</td><td><b>100</b></td></tr>
+<tr><td>Načtení úvodní stránky na mobilu (LCP)</td><td>8,0&nbsp;s</td><td><b>1,7&nbsp;s</b></td></tr>
+<tr><td>Poskakování stránky při načítání (CLS, průměr)</td><td>0,24</td><td><b>0</b></td></tr>
+</tbody>
+</table>
+</div>
+<p>Stránky si stahují o&nbsp;35&nbsp;% méně dat a&nbsp;o&nbsp;36&nbsp;% méně souborů. Vzhled zůstal, jak ho zákazníci znají – jen mobilní menu teď funguje všude, slider je čitelný a&nbsp;obrázky se načtou.</p>
+<p>Od prosince má web pravidelnou měsíční údržbu; jak probíhá, popisuje <a href="/aktuality/udrzba-webu-prosinec-2026/">zápis z&nbsp;prosincové údržby</a>.</p>
+</Aktualita>

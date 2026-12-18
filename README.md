@@ -23,6 +23,8 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 | Ukázky: klikací dema (hlavní stránka: penzion demo v úvodu, ostatní v přehlídce hned pod ním, sekce `#ukazky`; přehlídka v úvodu Vývoje aplikací, kotva `#ukazky`; na Správě IT jen demo správy IT, kotva `#ukazka`; na Tvorbě webu hotové weby a na Tvorbě e-shopu e-shop a konfigurátor) a návrhy vzhledu (sekce „Návrhy vzhledu“, zvětšení v okně). Demo, které ještě neběží, má `online: false` a nikde se neukáže. Snímky jsou v `web/public/assets/ukazky/` (dema 1600 a 800 px, návrhy 1600 a 640 px; postup v hlavičce `ukazky.ts`) | `web/src/data/ukazky.ts` (`zare` = barevná tečka u oboru v seznamu přehlídky), weby a e-shopy `web/src/data/weby.ts` (snímek živého webu 1440×900 při 2×; jen weby, které pořád vypadají jako můj návrh – postup v hlavičce); přehlídka `web/src/components/Reel.astro` (styl `.reel` v `base.css`, přepínání `web/src/scripts/reel.js`, vkládá ho komponenta), návrhy přímo v `index.astro` (styl `.nv`, `.zoom` v `home.css`) |
 | Časté otázky (jedna sada pro celý web; na stránce i v JSON-LD) | `web/src/data/otazky.ts`; stránka si je vybírá `otazky([...])` |
 | Články: kategorie, nadpis, popis, datum, doba čtení, související, výzva na konci (`cta`), okno při odchodu (`nabidka`) | `web/src/data/clanky.ts`; text článku v `web/src/pages/clanky/<slug>/index.astro` |
+| Aktuality: krátké zápisy „co jsem kde udělal“ (údržba, modernizace, nové funkce) – datum, projekt, druh práce, nadpis, perex, čísla výsledku, odkaz na web nebo demo, služba pro výzvu. Rozcestník `/aktuality/`, tři nejnovější na úvodní stránce (`#aktuality`), odkaz v menu a patičce, sitemapa | `web/src/data/aktuality.ts` (nahoru, nejnovější první – build hlídá pořadí); text zápisu v `web/src/pages/aktuality/<slug>/index.astro` uvnitř `<Aktualita slug="…">`; šablona `web/src/layouts/Aktualita.astro`, karta `web/src/components/AktualitaCard.astro` (styl `.news` v `base.css`) |
+| Úvod hlavní stránky: projekty, které se v úvodu samy střídají (pořadí, popis, odkaz, obrázek, pozadí, číslo na kartičce) | `web/src/data/uvod.ts`; přepínání `web/src/scripts/hero.js` (vkládá ho `index.astro`), styl `.hs` v `home.css` |
 | Telefon, e-mail, odkazy, IČO (v `.astro` stránkách vždy přes konstanty, ne napevno), štítek volné kapacity (`VOLNA_KAPACITA`) | `web/src/data/site.ts` |
 | Údaje o mně a firmě pro vyhledávače (Person, ProfessionalService); kontakty bere ze `site.ts` | `web/src/data/schema.ts` |
 | Hlavička stránky (SEO, sdílení, ikony, písma, skripty) | `web/src/layouts/Base.astro` |
@@ -41,7 +43,7 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 | `web/public/api/health.php` | pro hlídání dostupnosti: `OK` / `FAIL …`; zároveň znovu zkouší doručit poptávky, které napoprvé neodešly |
 | `web/public/api/inbound.php` | **nepoužívá se** (Resend už nepoužíváme, poštu přijímá Google): bývalý webhook Resend Receiving – ke smazání z gitu i ze serveru |
 | `web/public/robots.txt`, `favicon.ico` | pro vyhledávače a prohlížeče |
-| `web/src/pages/sitemap.xml.ts` | `sitemap.xml` se skládá při buildu ze všech stránek v `src/pages` (bez 404); `lastmod` jen u článků z `clanky.ts`. Build zároveň spadne, když článek v `clanky.ts` nemá stránku |
+| `web/src/pages/sitemap.xml.ts` | `sitemap.xml` se skládá při buildu ze všech stránek v `src/pages` (bez 404); `lastmod` jen u článků z `clanky.ts` a aktualit z `aktuality.ts` (rozcestník aktualit má datum nejnovějšího zápisu). Build zároveň spadne, když článek nebo aktualita nemá stránku |
 | `web/public/seznam-wmt-….txt` | ověření webu v Seznam Webmaster – nemazat, jinak ověření propadne |
 | `web/public/index.php` | router pro nginx: `/` → `index.html`, neexistující adresy → `404.html` se stavem 404 |
 
@@ -71,6 +73,12 @@ mimo `/var/www` (na serveru se nenastavuje). Bez `SMTP_USER` a `SMTP_PASS` v `co
 JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší úpravě textu článku doplnit do `clanky.ts`
 `upraveno: "RRRR-MM-DD"` (propíše se do `dateModified` a `lastmod` v sitemapě).
 
+**Nová aktualita:** přidat záznam nahoru do `web/src/data/aktuality.ts` a stránku
+`web/src/pages/aktuality/<slug>/index.astro` s textem uvnitř `<Aktualita slug="…">…</Aktualita>` (nadpisy `h2`,
+seznamy `ul.list` / `ol.list`, tabulka v `div.tbl-wrap`, rámeček `div.callout`). Karta v rozcestníku, pás na úvodní
+stránce, „Další zápisy“, JSON-LD i sitemapa se doplní samy. Školy a úřady jmenovat jen se souhlasem a nepsat,
+co bylo u klienta dřív špatně nastavené (návod pro útočníka).
+
 ### Poptávky z podstránek a odkud přišly
 
 - Podstránky služeb a články mají vlastní formulář (`#poptat`): **Zavolejte mi** (jméno + telefon, zdroj `zavolat`, e-mail nepovinný) nebo **Napsat poptávku** (jméno, e-mail, text, zdroj `poptavka`). Všechna tlačítka na stránce na něj skáčou, na hlavní stránku se odtud nikdo posílat nemusí.
@@ -94,12 +102,18 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 - Všechny stránky kromě ochrany údajů a 404 začínají stejnou tmavou scénou (`:is(.hero, .sp-hero, .scene)` v `base.css`:
   rovná tmavá plocha bez barevných skvrn a tečkované mřížky, světlé barvy `--ink`, oranžová `--hot`). Nadpis má jednu
   barvu (`span.gt` v `h1` je jen kvůli zalomení), tlačítka bez oranžové záře – prvky, podle kterých se pozná šablona.
-- Hlavní stránka: penzion demo jako hlavní ukázka na fotce chaty, kterou má demo za sklem. Úvod je přesně jedna obrazovka
-  (`height: 100svh`, nejvýš 1200 px; na telefonu se protáhne, aby ze snímku zůstalo aspoň 300 px): nahoře nadpis a nabídka
-  s tlačítky „Domluvit 15min hovor“ a „Vyzkoušet demo penzionu“, pod tím snímek dema přes celou šířku, dole zprůhledněný.
+- Hlavní stránka: poslední projekty, které se samy střídají (`data/uvod.ts`, `scripts/hero.js`). Úvod je přesně jedna
+  obrazovka (`height: 100svh`, nejvýš 1200 px; na telefonu se protáhne, aby ze snímku zůstalo aspoň 280 px): nahoře
+  nadpis a nabídka s tlačítky „Domluvit 15min hovor“ a „Proklikat živá dema“, pod tím snímek projektu přes celou šířku,
+  dole zprůhledněný, v jeho spodní části popis s odkazem a lišta s průběhem a tlačítkem zastavit (na telefonu pod
+  snímkem). Pozadí úvodu (`.hs-bg`) je fotka, nebo tmavá plocha jemně tónovaná barvou snímku (`ton`), a mění se s ním.
+  První snímek je penzion demo a musí zůstat první – jeho obrázky se přednačítají. Snímky dalších projektů
+  v `web/public/assets/ukazky/` (jako přehlídka dem; `web-markop-okna` = markopokna.cz 1440×900 při 2×).
   Obrázky v `web/public/assets/uvod/`: `penzion-2400/1600/1200.webp` (demo 1440×900 při 2× s `?theme=dark`, bez lišty
   „Chci takový systém“), `penzion-mobil-1170/780.webp` (mobil 390×844 při 3×, horních 1560 px), `chata-1920.webp`
-  a `chata-mobil-900.webp` (fotka z `projekty/penzion-demo/frontend/public/wall/`, Ezra Jeffrey-Comeau, licence Unsplash).
+  a `chata-mobil-900.webp` (fotka z `projekty/penzion-demo/frontend/public/wall/`, Ezra Jeffrey-Comeau, licence Unsplash),
+  `svah-1920.webp` a `svah-mobil-900.webp` (výřez na výšku; fotka sjezdovky z `projekty/lyzak-demo/backend/public/foto/`,
+  Kelsey Booth, licence Unsplash).
   Pod úvodem tmavá sekce `.scene#ukazky` s přehlídkou ostatních dem.
 - Služby: úvod vlevo, skleněné shrnutí vpravo (`ServiceSum.astro`), Vývoj aplikací a Správa IT pod tím přehlídku;
   články: jen záhlaví, text na světlé kartě pod ním (`Article.astro`).
@@ -108,10 +122,16 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 ### Animace
 
 - Jen `opacity` / `transform` (bez přepočtu rozvržení), s `prefers-reduced-motion: reduce` se nic nehýbe a nic není schované.
-- Úvod (hlavní stránka `.hero-title > *`, `.hero-act` a snímek `.hero-shot`, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
+- Úvod (hlavní stránka `.hero-title > *`, `.hero-act`, snímky `.hs-shots` a popis `.hs-deck`, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
   jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP). Přepnutí dema v přehlídce snímek jen prolne
   (Web Animations v `reel.js`). Snímek penzionu v úvodu hlavní stránky se načítá hned (`fetchpriority=high`, preload
   zvlášť pro počítač a telefon v `index.astro`).
+- Střídání projektů v úvodu (`hero.js`, Web Animations): nový snímek se odkryje „oponou“ zprava (vnější vrstva jede
+  doleva, vnitřní opačně, takže obrázek stojí a jen se usadí), starý pod ním odjede a ztmavne, pozadí se prolne, slova
+  titulku se vysunou zespodu. Snímek je vidět 7 s, průběh ukazuje lišta. Zastaví se pod myší, při fokusu z klávesnice,
+  mimo obrazovku a na skryté kartě, natrvalo tlačítkem; ovládání podle APG carousel (záložky, šipky, Home/End,
+  `aria-live` vypnuté jen při samočinném přepínání). S `prefers-reduced-motion` se nic samo nepřepíná, tlačítko
+  zastavit není a přepnutí je okamžité. Obrázky dalších snímků jsou skryté (`hidden`) a stáhnou se po načtení stránky.
 - Mikrointerakce (stisk tlačítek, přejíždějící přepínače, zvýraznění formuláře po kliknutí) jsou ve sdílené vrstvě
   `assets/motion.css` a `motion.js` na všech stránkách.
 - Objevení při posouvání: hlavní stránka třída `.rv` (skrývá se jen s `html.js`), podstránky a články ji `lead.js`
