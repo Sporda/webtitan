@@ -7,6 +7,7 @@ import { castka, castkaText, sluzba } from "../../data/sluzby";
 import Sub from "../../layouts/Sub.astro";
 import Faq from "../../components/Faq.astro";
 import OtherServices from "../../components/OtherServices.astro";
+import Praxe from "../../components/Praxe.astro";
 import { graph, serviceLd, crumbsLd, faqLd } from "../../lib/ld";
 import { otazky } from "../../data/otazky";
 
@@ -79,6 +80,7 @@ const jsonLd = graph(
       </div>
     </div>
   </section>
+  <Praxe sluzba="srv" heading="Jak správa webů vypadá v&nbsp;praxi" />
   <Faq heading="Časté otázky ke správě serverů" items={faq} />
   <OtherServices ids={["app", "mob", "web", "shop"]} />
 </Sub>

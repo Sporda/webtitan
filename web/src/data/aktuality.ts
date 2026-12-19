@@ -27,8 +27,10 @@ export interface Aktualita {
   cisla: { hodnota: string; popis: string }[];
   /** Odkaz na výsledek: web klienta nebo klikací demo. */
   odkaz?: { url: string; text: string };
-  /** Služba, ke které zápis patří: výzva pod textem a kontaktní sekce. */
+  /** Služba, ke které zápis patří: výzva pod textem a kontaktní sekce. Zápis se ukáže i v sekci „Z praxe“ na její stránce. */
   sluzba: SluzbaId;
+  /** Další služby, na jejichž stránce se zápis ukáže v sekci „Z praxe“ (components/Praxe.astro). */
+  tez?: SluzbaId[];
 }
 
 export const AKTUALITY: Aktualita[] = [
@@ -48,6 +50,7 @@ export const AKTUALITY: Aktualita[] = [
     ],
     odkaz: { url: "https://itsprava-demo.webtitan.cz/", text: "Vyzkoušet demo" },
     sluzba: "app",
+    tez: ["it"],
   },
   {
     slug: "fitness-ural-nova-sablona",
@@ -148,6 +151,7 @@ export const AKTUALITY: Aktualita[] = [
     ],
     odkaz: { url: "https://www.penzionveskale.cz/", text: "Otevřít web" },
     sluzba: "srv",
+    tez: ["web"],
   },
 ];
 
@@ -162,6 +166,9 @@ AKTUALITY.forEach((a, i) => {
   const dalsi = AKTUALITY[i + 1];
   if (dalsi && dalsi.datum > a.datum) throw new Error(`Aktuality: „${dalsi.slug}“ (${dalsi.datum}) patří nad „${a.slug}“ (${a.datum})`);
 });
+
+/** Zápisy ke službě (`sluzba` nebo `tez`), nejnovější první – sekce „Z praxe“ na stránce služby. */
+export const aktualityKeSluzbe = (id: SluzbaId): Aktualita[] => AKTUALITY.filter((a) => a.sluzba === id || a.tez?.includes(id));
 
 /** Popis zápisu pro vyhledávače a sdílení: `popis`, jinak perex (bez HTML). */
 export const popisAktuality = (a: Aktualita): string => plain(a.popis ?? a.perex);

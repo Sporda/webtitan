@@ -1,5 +1,6 @@
 // Služby: název, krátký popis a cena se odtud propíšou do patičky, karet „Další služby“ a „Mohlo by vás zajímat“,
 // stránek služeb, úvodní stránky, častých otázek, článků, kalkulačky a strukturovaných dat – cena se mění jen tady (od).
+// Stejně tak obvyklý termín (termin): úvod, karty služeb, shrnutí a postup na stránce služby, časté otázky a články.
 // Texty jsou HTML (nezlomitelné mezery &nbsp; za předložkami a v cenách).
 import { plain } from "../lib/text";
 
@@ -14,6 +15,10 @@ interface SluzbaData {
   /** Nejnižší cena v Kč (bez ní „cena podle rozsahu“); mesicne = paušál za měsíc. */
   od?: number;
   mesicne?: boolean;
+  /** Obvyklá doba vývoje od schválení rozsahu do spuštění – jen tam, kde ji umím říct předem; jinde „přesný termín
+   *  dostanete spolu s&nbsp;cenou“. Slova kolem („typicky“, „obvykle“, „za“) jsou v textech. V <span class="nw">,
+   *  aby se rozsah nerozdělil za pomlčkou („1–“ / „2 týdny“); plain() značku pro strukturovaná data odstraní. */
+  termin?: string;
   /** Vnitřek ikony (SVG 24×24) do karty služby. */
   ikona: string;
 }
@@ -33,6 +38,7 @@ const DATA: SluzbaData[] = [
     nazev: "Vývoj aplikací na míru",
     kratce: "Webové aplikace a&nbsp;interní systémy místo Excelu.",
     od: 24950,
+    termin: '<span class="nw">3–6&nbsp;týdnů</span>',
     ikona: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
   },
   {
@@ -48,6 +54,7 @@ const DATA: SluzbaData[] = [
     nazev: "Tvorba webových stránek",
     kratce: "Firemní web, který přivádí poptávky.",
     od: 9970,
+    termin: '<span class="nw">1–2&nbsp;týdny</span>',
     ikona: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   },
   {
@@ -97,3 +104,10 @@ export const castka = (id: SluzbaId): string => {
 };
 /** Totéž jako prostý text („24 950 Kč“) – do meta značek, strukturovaných dat a řetězců. */
 export const castkaText = (id: SluzbaId): string => plain(castka(id));
+
+/** Obvyklý termín služby do HTML („3–6&nbsp;týdnů“); služba bez něj zastaví build. */
+export const termin = (id: SluzbaId): string => {
+  const t = sluzba(id).termin;
+  if (!t) throw new Error(`Služba ${id} nemá obvyklý termín`);
+  return t;
+};

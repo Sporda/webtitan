@@ -79,6 +79,14 @@ seznamy `ul.list` / `ol.list`, tabulka v `div.tbl-wrap`, rámeček `div.callout`
 stránce, „Další zápisy“, JSON-LD i sitemapa se doplní samy. Popis pro vyhledávače je perex; když má perex přes 160
 znaků, build skončí chybou a zápis potřebuje kratší `popis`. Školy a úřady jmenovat jen se souhlasem a nepsat,
 co bylo u klienta dřív špatně nastavené (návod pro útočníka).
+Zápis se sám ukáže i v sekci **Z praxe** na stránce své služby (`sluzba`, další služby v `tez`; nejvýš tři
+nejnovější, `web/src/components/Praxe.astro`). Služba bez zápisu sekci nemá (dnes e-shop a mobilní aplikace).
+Když je ze zakázky i velká karta reference, `karta.aktualita` v `reference.ts` pod ni přidá odkaz „Celý zápis
+s čísly“ (překlep ve slugu zastaví build) – čísla v kartě se berou jen ze zápisu.
+
+**Termíny** (web obvykle 1–2 týdny, aplikace typicky 3–6 týdnů) jsou v `termin` v `web/src/data/sluzby.ts` vedle
+ceny a odtud jdou do úvodu, karet služeb, shrnutí a postupu na stránce služby, častých otázek a článků (v textech
+`termin("web")`). E-shop a mobilní aplikace pevný termín nemají – u nich „Přesný termín dostanete spolu s cenou“.
 
 ### Poptávky z podstránek a odkud přišly
 

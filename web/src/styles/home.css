@@ -462,6 +462,9 @@
   .price b { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.026em; }
   .price small { display: block; font-size: 13.5px; font-weight: 700; color: var(--dim); }
   .svc p { color: var(--muted); font-size: 15.5px; }
+  /* termín pod cenou (data/sluzby.ts → termin) */
+  .svc .svc-term { display: flex; align-items: flex-start; gap: 7px; margin-top: -4px; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--navy); }
+  .svc-term svg { flex: none; width: 16px; height: 16px; margin-top: 1px; stroke: var(--orange-ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .bul { display: flex; flex-direction: column; gap: 7px; }
   .bul li { display: flex; gap: 10px; font-size: 15px; font-weight: 600; }
   .bul li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--grad); margin-top: 8px; flex: none; }

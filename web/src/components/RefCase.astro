@@ -1,6 +1,7 @@
 ---
 // Velká karta reference (Zadání / Řešení / Přínos) z data/reference.ts.
-// home = úvodní stránka (karta se objeví při posouvání).
+// home = úvodní stránka (karta se objeví při posouvání). Pod Přínosem tlačítko na demo nebo web a odkaz na zápis
+// v aktualitách (karta.demo, karta.aktualita).
 import { reference, ZADAVATELE } from "../data/reference";
 interface Props { id: string; home?: boolean }
 const r = reference(Astro.props.id);
@@ -26,7 +27,12 @@ const pro = r.pro && ZADAVATELE[r.pro]; // neznámý klíč zastaví už data/re
       <div><dt>Řešení</dt><dd set:html={k.reseni}></dd></div>
       <div><dt>Přínos</dt><dd class="win" set:html={k.prinos}></dd></div>
     </dl>
-    {k.demo && <p class="case-demo"><a class="btn btn-line" href={k.demo.url} target="_blank" rel="noopener" data-cta={`ref_demo_${r.id}`}>{k.demo.text}&nbsp;↗</a></p>}
+    {(k.demo || k.aktualita) && (
+      <p class="case-demo">
+        {k.demo && <a class="btn btn-line" href={k.demo.url} target="_blank" rel="noopener" data-cta={`ref_demo_${r.id}`}>{k.demo.text}&nbsp;↗</a>}
+        {k.aktualita && <a class="link-cta" href={`/aktuality/${k.aktualita}/`} data-cta={`ref_story_${r.id}`}>Celý zápis s&nbsp;čísly <span class="arr" aria-hidden="true">→</span></a>}
+      </p>
+    )}
     <p class="tech" set:html={k.technologie}></p>
     {pro && <p class="tech ref-pro">Vyvinuto pro <a href={pro.url} target="_blank" rel="noopener">{pro.nazev}</a></p>}
   </div>

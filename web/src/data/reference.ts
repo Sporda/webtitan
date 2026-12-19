@@ -4,6 +4,9 @@
 // Starší projekty, jejichž web dnes vypadá jinak nebo už neběží, mají `archiv`: ukazují se jen na stránce /archiv/
 // (bez odkazu na dnešní web) a RefCase s RefThumb je odmítnou – v referencích je nesmí nikdo omylem vrátit.
 // Než referenci ukážeš znovu, porovnej živý web s jejím snímkem.
+// Karta zakázky, o které je zápis v data/aktuality.ts, na něj odkazuje (karta.aktualita = slug) – čísla v kartě berou
+// ze zápisu, nic navíc.
+import { AKTUALITY } from "./aktuality";
 
 /** Pro koho jsem projekt vyvíjel (u karty a náhledu se zobrazí „Vyvinuto pro …“ s odkazem). */
 export const ZADAVATELE = {
@@ -16,8 +19,9 @@ export interface Reference {
   obrazek: string;
   /** Vyvinuto pro (agentura), viz ZADAVATELE. */
   pro?: keyof typeof ZADAVATELE;
-  /** Velká karta. `demo` = živá ukázka, kterou si návštěvník může proklikat (tlačítko pod kartou, klikací náhled). */
-  karta?: { domena: string; alt: string; w: number; h: number; stitek: string; titulek: string; zadani: string; reseni: string; prinos: string; technologie: string; demo?: { url: string; text: string } };
+  /** Velká karta. `demo` = živá ukázka, kterou si návštěvník může proklikat (tlačítko pod kartou, klikací náhled).
+   *  `aktualita` = slug zápisu v data/aktuality.ts – karta pod Přínosem odkáže na celý zápis. */
+  karta?: { domena: string; alt: string; w: number; h: number; stitek: string; titulek: string; zadani: string; reseni: string; prinos: string; technologie: string; demo?: { url: string; text: string }; aktualita?: string };
   /** Malý náhled. */
   nahled?: { alt: string; nazev: string; popis: string };
   /** Starší projekt (jen /archiv/): stav = web dnes vypadá jinak, nebo už neběží; text = co jsem tehdy dodal. */
@@ -25,6 +29,42 @@ export interface Reference {
 }
 
 export const REFERENCE: Reference[] = [
+  {
+    id: "lyzak",
+    obrazek: "Lyzak.webp",
+    karta: {
+      domena: "lyzak-demo.webtitan.cz",
+      alt: "Ukázka systému Lyžák – den odjezdu na lyžařský kurz: odbavení u autobusu, platby a kdo ještě chybí (ukázková data)",
+      w: 800,
+      h: 400,
+      stitek: "Systém pro školu · v&nbsp;ostrém provozu",
+      titulek: "Lyžák – kurzy střední školy bez papírů a&nbsp;tabulek",
+      zadani: "Střední škola pořádá lyžařské, turistické i&nbsp;vodácké kurzy. Vedoucí kurzu potřebuje mít přihlášky, souhlasy rodičů, platby, zdravotní údaje i&nbsp;odjezd autobusu na jednom místě – bez papírů, tabulek a&nbsp;obvolávání rodičů.",
+      reseni: "Webová aplikace s&nbsp;rolemi pro vedení, vedoucího, instruktora a&nbsp;zdravotníka. Rodiče vyplní přihlášku a&nbsp;souhlas přes osobní odkaz z&nbsp;e-mailu, platí QR kódem a&nbsp;platby se s&nbsp;bankou spárují samy. Zdravotní údaje jsou šifrované, žáci se nahrají z&nbsp;Excelu.",
+      prinos: "Ráno u&nbsp;autobusu instruktor odbavuje z&nbsp;telefonu a&nbsp;vidí, kdo chybí a&nbsp;proč. Rodiče nepotřebují žádný účet a&nbsp;škola vede v&nbsp;jednom systému všechny čtyři druhy kurzů.",
+      technologie: "Laravel · PostgreSQL · šifrování údajů · párování plateb · <a href=\"https://lyzak-demo.webtitan.cz/\" target=\"_blank\" rel=\"noopener\">lyzak-demo.webtitan.cz</a>",
+      demo: { url: "https://lyzak-demo.webtitan.cz/", text: "Vyzkoušet demo" },
+      aktualita: "lyzak-ostry-provoz",
+    },
+  },
+  {
+    id: "markop-okna",
+    obrazek: "MarkopOkna.webp",
+    karta: {
+      domena: "markopokna.cz",
+      alt: "Úvodní stránka webu výrobce plastových oken Markop Okna",
+      w: 800,
+      h: 400,
+      stitek: "Modernizace webu · výrobce oken",
+      titulek: "Markop Okna – web z&nbsp;roku 2016 zrychlený na 100 bodů, vzhled beze změny",
+      zadani: "Web výrobce plastových oken stál na šabloně z&nbsp;roku 2016, která už nedostávala aktualizace. Na mobilu se úvodní stránka načítala osm sekund a&nbsp;u&nbsp;části stránek se neukázalo menu.",
+      reseni: "Obsah 24 stránek jsem převedl do bloků WordPressu a&nbsp;postavil novou šablonu změřenou na původním webu. Přepnutí jsem nejdřív vyzkoušel nanečisto a&nbsp;potom zkontroloval všech 270 adres webu.",
+      prinos: "Na mobilu má web v&nbsp;testu rychlosti 100 bodů místo 80 a&nbsp;úvodní stránka se načte za 1,7&nbsp;s místo 8. Zákazníci vidí web, jak ho znají – jen rychlejší a&nbsp;s&nbsp;menu, které funguje všude.",
+      technologie: "WordPress · vlastní šablona · PHP 8.5 · <a href=\"https://www.markopokna.cz/\" target=\"_blank\" rel=\"noopener\">markopokna.cz</a>",
+      demo: { url: "https://www.markopokna.cz/", text: "Otevřít web" },
+      aktualita: "markop-okna-rychlejsi-web",
+    },
+  },
   {
     id: "dev-c-r-m",
     obrazek: "DevCRM.webp",
@@ -57,6 +97,7 @@ export const REFERENCE: Reference[] = [
       reseni: "Web na WordPressu s&nbsp;vlastním doplňkem pro skupinové lekce, trenéry, soutěže a&nbsp;galerie. Lekce jsou propojené s&nbsp;trenéry, kteří je vedou, a&nbsp;odkud se dá rovnou rezervovat. Web jsem nově i&nbsp;zabezpečil – ochrana přihlášení, aktualizace a&nbsp;kontrola serveru.",
       prinos: "Lekce, trenéry i&nbsp;soutěže si fitko upravuje samo v&nbsp;administraci – web je sám propojí a&nbsp;z&nbsp;každé lekce je to k&nbsp;trenérovi i&nbsp;k&nbsp;rezervaci na pár kliknutí.",
       technologie: "WordPress · vlastní plugin · napojení na rezervační systém · <a href=\"https://www.fitnessural.cz/\" target=\"_blank\" rel=\"noopener\">fitnessural.cz</a>",
+      aktualita: "fitness-ural-nova-sablona",
     },
   },
   {
@@ -160,6 +201,11 @@ export const REFERENCE: Reference[] = [
       technologie: "Laravel · SQLite · automatické testy · <a href=\"https://vb-porcelan.webtitan.cz/\" target=\"_blank\" rel=\"noopener\">vb-porcelan.webtitan.cz</a>",
       demo: { url: "https://vb-porcelan.webtitan.cz/", text: "Projít e-shop" },
     },
+    nahled: {
+      alt: "E-shop Bílé zlato – porcelán Villeroy & Boch",
+      nazev: "Bílé zlato",
+      popis: "e-shop s&nbsp;porcelánem",
+    },
   },
   {
     id: "dev-duck",
@@ -209,6 +255,20 @@ export const REFERENCE: Reference[] = [
     id: "penzion-loket",
     obrazek: "PenzionLoket.webp",
     pro: "vujo",
+    karta: {
+      domena: "penzionveskale.cz",
+      alt: "Úvodní stránka webu Penzion Ve Skále pod hradem Loket",
+      w: 800,
+      h: 400,
+      stitek: "Záchrana webu · penzion v&nbsp;Lokti",
+      titulek: "Penzion Ve Skále – z&nbsp;WordPressu 3.9 na 7 a&nbsp;web vypadá jako dřív",
+      zadani: "Web penzionu ve třech jazycích s&nbsp;rezervacemi a&nbsp;řízením topení běžel na WordPressu z&nbsp;roku 2014. Po přechodu hostingu na nové PHP místo stránek vypsal chybu.",
+      reseni: "Převod na WordPress 7 a&nbsp;PHP 8.5: úpravy šablony, 42 pluginů aktualizovaných, nahrazených nebo odstraněných a&nbsp;ověřené rezervace i&nbsp;napojení topení. Starý web jsem spustil ze zálohy a&nbsp;porovnal s&nbsp;novým obrázek po obrázku.",
+      prinos: "Všech 568 stránek v&nbsp;češtině, němčině a&nbsp;angličtině vypadá a&nbsp;funguje jako dřív. Web má od té doby pravidelnou údržbu.",
+      technologie: "WordPress 7 · PHP 8.5 · rezervace Previo · <a href=\"https://www.penzionveskale.cz/\" target=\"_blank\" rel=\"noopener\">penzionveskale.cz</a>",
+      demo: { url: "https://www.penzionveskale.cz/", text: "Otevřít web" },
+      aktualita: "penzion-ve-skale-wordpress-3-na-7",
+    },
     nahled: {
       alt: "Web Penzion Ve Skále – ubytování pod hradem Loket",
       nazev: "Penzion Loket",
@@ -281,8 +341,11 @@ export const REFERENCE: Reference[] = [
 ];
 
 // Překlep v „pro“ shodí build – jinak by se u reference řádek „Vyvinuto pro …“ potichu nevypsal.
+// Stejně tak překlep v odkazu na zápis – jinak by karta vedla na 404.
 for (const r of REFERENCE) {
   if (r.pro && !Object.hasOwn(ZADAVATELE, r.pro)) throw new Error(`Reference ${r.id}: neznámý zadavatel „${r.pro}“ (doplňte ho do ZADAVATELE)`);
+  const z = r.karta?.aktualita;
+  if (z && !AKTUALITY.some((a) => a.slug === z)) throw new Error(`Reference ${r.id}: neznámý zápis „${z}“ (data/aktuality.ts)`);
 }
 
 /** Aktuální reference pro RefCase a RefThumb. Archivovanou odmítne – ta patří jen na /archiv/. */

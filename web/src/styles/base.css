@@ -95,7 +95,7 @@
   .case-shot-link { display: block; }
   .case-shot-link img { transition: opacity .2s; }
   .case-shot-link:hover img { opacity: .9; }
-  .case-demo { margin-top: 16px; }
+  .case-demo { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
   .case-tag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-ink); background: var(--peach); padding: 5px 11px; border-radius: 8px; margin-bottom: 12px; }
   .case dl { display: grid; gap: 12px; }
   .case dt { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; }
@@ -138,6 +138,7 @@
   .news em { margin-top: auto; padding-top: 4px; font-style: normal; font-weight: 800; color: var(--navy); font-size: 14.5px; }
   .news em .arr { display: inline-block; transition: transform .2s; }
   .news:hover em .arr { transform: translateX(3px); }
+  .news-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* dva zápisy (Z praxe) – bez prázdného třetího sloupce */
   .news-all > :first-child { grid-column: 1 / -1; }
   .news-all > :first-child .news-t { font-size: clamp(22px, 2.6vw, 30px); max-width: 30ch; }
   .news-all > :first-child .news-p { font-size: 16.5px; max-width: 70ch; -webkit-line-clamp: unset; line-clamp: none; }

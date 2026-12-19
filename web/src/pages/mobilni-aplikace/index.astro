@@ -6,6 +6,7 @@ import CtaPair from "../../components/CtaPair.astro";
 import Sub from "../../layouts/Sub.astro";
 import Faq from "../../components/Faq.astro";
 import OtherServices from "../../components/OtherServices.astro";
+import Praxe from "../../components/Praxe.astro";
 import { graph, serviceLd, crumbsLd, faqLd } from "../../lib/ld";
 import { otazky } from "../../data/otazky";
 
@@ -75,10 +76,11 @@ const jsonLd = graph(
       <div class="head"><div><span class="kicker">Cena</span><h2>Kolik stojí mobilní aplikace</h2></div></div>
       <div class="card price-card gb">
         <div class="price-big"><small>Cena</small><b class="gt">podle rozsahu</b><span>nacením po úvodním hovoru</span></div>
-        <div><ul><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Cenu řeknu podle rozsahu po úvodním hovoru.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Pevnou cenu dostanete předem – co si odsouhlasíme, to platí.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Začít můžete i&nbsp;menší první verzí.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Nejsem plátce DPH, takže uvedené ceny jsou konečné.</li></ul><p class="price-note">Výsledná cena záleží na rozsahu – co má řešení umět a&nbsp;na co ho napojíme. Přesnou cenu vám řeknu po úvodním hovoru. Podrobněji v&nbsp;článku <a href="/clanky/kolik-stoji-aplikace-na-miru/">Kolik stojí aplikace na míru a&nbsp;co cenu ovlivňuje</a>.</p></div>
+        <div><ul><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Cenu řeknu podle rozsahu po úvodním hovoru.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Pevnou cenu dostanete předem – co si odsouhlasíme, to platí.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Přesný termín dostanete spolu s&nbsp;cenou.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Začít můžete i&nbsp;menší první verzí.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Nejsem plátce DPH, takže uvedené ceny jsou konečné.</li></ul><p class="price-note">Výsledná cena záleží na rozsahu – co má řešení umět a&nbsp;na co ho napojíme. Přesnou cenu vám řeknu po úvodním hovoru. Podrobněji v&nbsp;článku <a href="/clanky/kolik-stoji-aplikace-na-miru/">Kolik stojí aplikace na míru a&nbsp;co cenu ovlivňuje</a>.</p></div>
       </div>
     </div>
   </section>
+  <Praxe sluzba="mob" heading="Mobilní aplikace, na kterých jsem naposledy pracoval" />
   <Faq heading="Časté otázky k&nbsp;mobilním aplikacím" items={faq} />
   <OtherServices ids={["app", "web", "shop", "srv"]} />
 </Sub>

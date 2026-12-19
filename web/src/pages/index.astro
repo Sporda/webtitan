@@ -2,7 +2,7 @@
 import Honeypot from "../components/Honeypot.astro";
 import Consent from "../components/Consent.astro";
 import FormFail from "../components/FormFail.astro";
-import { castka, sluzba } from "../data/sluzby";
+import { castka, sluzba, termin } from "../data/sluzby";
 import { PHONE, PHONE_SHORT, EMAIL, LINKEDIN, GITHUB, VOLNA_KAPACITA } from "../data/site";
 // Úvodní stránka. Obsah sekcí je tady; menu, patička, ikony a hlavička z komponent, otázky z data/otazky.ts,
 // údaje o firmě pro vyhledávače z data/schema.ts, hlavní skript (rezervace, formuláře, kalkulačka…) ze src/scripts/home.js.
@@ -93,7 +93,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <h1>Aplikace, weby a&nbsp;<span class="nw">e-shopy</span> na&nbsp;míru</h1>
         </div>
         <div class="hero-act">
-          <p class="lead">Rezervace pro penzion, systém pro dílnu nebo e-shop – navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena předem: aplikace od&nbsp;<Fragment set:html={castka("app")} />, web od&nbsp;<Fragment set:html={castka("web")} />.</p>
+          <p class="lead">Rezervace pro penzion, systém pro dílnu nebo <span class="nw">e-shop</span> – navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena i&nbsp;termín předem: aplikace od&nbsp;<Fragment set:html={castka("app")} /> za&nbsp;<Fragment set:html={termin("app")} />, web od&nbsp;<Fragment set:html={castka("web")} /> za&nbsp;<Fragment set:html={termin("web")} />.</p>
           <div class="dual">
             <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
             <a href="#ukazky" class="btn btn-line" data-cta="hero_demo">Proklikat živá dema <span class="arr" aria-hidden="true">↓</span></a>
@@ -394,6 +394,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           </div>
           <h3><a href="/vyvoj-aplikaci-na-miru/">Vývoj webových aplikací a&nbsp;interních systémů</a></h3>
           <p class="price">od <b class="gt"><Fragment set:html={castka("app")} /></b><small>jednorázově, bez licencí za uživatele</small></p>
+          <p class="svc-term"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Spuštění typicky za&nbsp;<Fragment set:html={termin("app")} /> od schválení rozsahu</span></p>
           <p>Jedno přehledné místo pro zakázky, rezervace nebo evidenci – místo Excelu, papírků a&nbsp;e-mailů. Postavené přesně podle toho, jak pracujete.</p>
           <ul class="bul">
             <li>Evidence zakázek, zákazníků a&nbsp;termínů</li>
@@ -408,6 +409,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-mobile"/></svg></span><button type="button" class="svc-peek" aria-label="Ukázka – vývoj mobilních aplikací">Ukázka <span aria-hidden="true">↖</span></button></div>
           <h3><a href="/mobilni-aplikace/">Vývoj mobilních aplikací</a></h3>
           <p class="price">cena <b class="gt">podle rozsahu</b><small>nacením po úvodním hovoru</small></p>
+          <p class="svc-term"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Přesný termín dostanete spolu s&nbsp;cenou</span></p>
           <p>Aplikace pro iOS i&nbsp;Android – pro vaše zákazníky nebo zaměstnance v&nbsp;terénu. Napojená na váš systém, web nebo e-shop.</p>
           <ul class="bul">
             <li>iOS i&nbsp;Android z&nbsp;jednoho kódu</li>
@@ -422,6 +424,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-web"/></svg></span><button type="button" class="svc-peek" aria-label="Ukázka – tvorba firemního webu">Ukázka <span aria-hidden="true">↖</span></button></div>
           <h3><a href="/tvorba-webu/">Tvorba firemního webu</a></h3>
           <p class="price">od <b class="gt"><Fragment set:html={castka("web")} /></b></p>
+          <p class="svc-term"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Hotový obvykle za&nbsp;<Fragment set:html={termin("web")} /></span></p>
           <p>Web, který zákazníkům rychle řekne, co děláte, a&nbsp;přivede vám poptávky. Je rychlý, srozumitelný a&nbsp;skvěle vypadá i&nbsp;na mobilu.</p>
           <ul class="bul">
             <li>Design na míru, žádná šablona</li>
@@ -435,6 +438,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-shop"/></svg></span><button type="button" class="svc-peek" aria-label="Ukázka – tvorba e-shopu">Ukázka <span aria-hidden="true">↖</span></button></div>
           <h3><a href="/tvorba-e-shopu/">Tvorba e-shopu na míru</a></h3>
           <p class="price">od <b class="gt"><Fragment set:html={castka("shop")} /></b></p>
+          <p class="svc-term"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Přesný termín dostanete spolu s&nbsp;cenou</span></p>
           <p>Prodávejte online a&nbsp;mějte objednávky pod kontrolou.</p>
           <ul class="bul">
             <li>Platby kartou a&nbsp;doprava</li>
@@ -474,7 +478,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <a href="/sprava-it-a-siti/#poptat" class="link-cta" data-cta="svc_net">Poptat správu IT <span class="arr">→</span></a>
         </article>
       </div>
-      <p class="note rv">Ceny jsou orientační a&nbsp;konečné – nejsem plátce DPH. Po úvodním hovoru dostanete pevnou cenu za konkrétní rozsah – co si odsouhlasíme, to platí.</p>
+      <p class="note rv">Ceny jsou orientační a&nbsp;konečné – nejsem plátce DPH. Po úvodním hovoru dostanete pevnou cenu i&nbsp;termín za konkrétní rozsah – co si odsouhlasíme, to platí.</p>
     </div>
   </section>
 
@@ -486,23 +490,25 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         <p>Aplikace, weby i&nbsp;e-shopy pro skutečné firmy: co potřebovaly, co jsem postavil a&nbsp;co jim to přineslo.</p>
       </div>
       <div class="cases">
-        <RefCase id="dev-c-r-m" home />
+        <!-- Nahoře zakázky klientů s výsledkem v číslech, pod nimi vlastní produkty. Moje bojovka a ePodnikám jsou na stránce
+             vývoje aplikací, Bílé zlato v náhledech níž a na stránce e-shopů. -->
+        <RefCase id="lyzak" home />
+        <RefCase id="markop-okna" home />
+        <RefCase id="penzion-loket" home />
         <RefCase id="fitness-ural" home />
         <RefCase id="bmp-konfigurator" home />
-        <RefCase id="moje-bojovka" home />
-        <RefCase id="e-podnikam" home />
-        <RefCase id="vb-porcelan" home />
+        <RefCase id="dev-c-r-m" home />
       </div>
 
       <div class="thumbs">
         <RefThumb id="dev-duck" home />
-        <RefThumb id="penzion-loket" home />
+        <RefThumb id="vb-porcelan" home />
         <RefThumb id="kotelna55" home />
         <RefThumb id="rybar-transport" home />
         <RefThumb id="skripta-prokop" home />
         <RefThumb id="hostel-loket" home />
       </div>
-      <OthersCard reveal names={["2MSKV", "Astos", "František Slovák", "Geowestmaster", "Kanya Kage", "Markop Okna", "Plenkový servis", "Recysmach", "Sokolov Ubytování", "Sunpoint", "Výroba šperků"]} />
+      <OthersCard reveal names={["2MSKV", "Astos", "František Slovák", "Geowestmaster", "Kanya Kage", "Plenkový servis", "Recysmach", "Sokolov Ubytování", "Sunpoint", "Výroba šperků"]} />
       <div class="cta-row rv">
         <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="refs_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
         <a href="#kontakt" class="btn btn-line" data-open="form" data-cta="refs_form">Poslat poptávku</a>
@@ -654,7 +660,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <div class="cell"><span class="lb">Cena na začátku</span><span class="st good"></span><span>Aplikace od <Fragment set:html={castka("app")} />, web od <Fragment set:html={castka("web")} /></span></div>
           <div class="cell"><span class="lb">Dlouhodobě</span><span class="st good"></span><span>Bez licencí za uživatele – jen provoz a&nbsp;správa od <Fragment set:html={castka("srv")} />/měsíc</span></div>
           <div class="cell"><span class="lb">Přizpůsobení</span><span class="st good"></span><span>Přesně podle toho, jak pracujete</span></div>
-          <div class="cell"><span class="lb">Čas do spuštění</span><span class="st good"></span><span>Typicky 3–6 týdnů</span></div>
+          <div class="cell"><span class="lb">Čas do spuštění</span><span class="st good"></span><span>Aplikace typicky <Fragment set:html={termin("app")} />, web <Fragment set:html={termin("web")} /></span></div>
           <div class="cell"><span class="lb">Data</span><span class="st good"></span><span>Vám – kód, data i&nbsp;doména</span></div>
           <div class="cell"><span class="lb">S kým jednáte</span><span class="st good"></span><span>Přímo s&nbsp;tím, kdo to staví</span></div>
         </div>
@@ -721,7 +727,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <p>Sepíšu, co bude řešení umět, ukážu náhled obrazovek a&nbsp;pošlu pevnou cenu. Teprve pak se rozhodnete.</p>
         </li>
         <li class="card step lift rv">
-          <div class="step-top"><span class="num">3</span><span class="time">typicky 3–6 týdnů</span></div>
+          <div class="step-top"><span class="num">3</span><span class="time">typicky <Fragment set:html={termin("app")} /></span></div>
           <h3>Vývoj s&nbsp;průběžnými ukázkami</h3>
           <p>Průběžně vidíte pokrok a&nbsp;můžete říct, co upravit. Žádná černá skříňka.</p>
         </li>

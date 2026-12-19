@@ -3,12 +3,13 @@ import ServiceSum from "../../components/ServiceSum.astro";
 import HeroMicro from "../../components/HeroMicro.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import CtaPair from "../../components/CtaPair.astro";
-import { castka, castkaText, sluzba } from "../../data/sluzby";
+import { castka, castkaText, sluzba, termin } from "../../data/sluzby";
 import RefCase from "../../components/RefCase.astro";
 import Reel from "../../components/Reel.astro";
 import Sub from "../../layouts/Sub.astro";
 import Faq from "../../components/Faq.astro";
 import OtherServices from "../../components/OtherServices.astro";
+import Praxe from "../../components/Praxe.astro";
 import { graph, serviceLd, crumbsLd, faqLd } from "../../lib/ld";
 import { otazky } from "../../data/otazky";
 
@@ -46,7 +47,7 @@ const jsonLd = graph(
           <CtaPair track="sp_hero" />
           <HeroMicro track="sp_hero" />
         </div>
-        <ServiceSum price={`od ${castka("app")}`} priceNote="jednorázově, bez licencí za uživatele" termin="typicky 3–6 týdnů od schválení rozsahu" />
+        <ServiceSum price={`od ${castka("app")}`} priceNote="jednorázově, bez licencí za uživatele" termin={`typicky ${termin("app")} od schválení rozsahu`} />
       </div>
       <Reel track="sp_reel" />
     </div>
@@ -74,7 +75,7 @@ const jsonLd = graph(
   <section class="sec" id="postup">
     <div class="wrap">
       <div class="head"><div><span class="kicker">Jak pracuji</span><h2>Jak probíhá vývoj aplikace</h2></div><p>Víte, co se kdy děje a&nbsp;kolik to bude stát – ještě než se do čehokoli pustíme.</p></div>
-      <ol class="steps"><li class="card step"><div class="step-top"><span class="num">1</span><span class="time">do 24 h · zdarma</span></div><h3>15min hovor</h3><p>Projdeme, co vás dnes zdržuje. Řeknu vám, jestli a&nbsp;jak to jde – po telefonu nebo videohovorem.</p></li><li class="card step"><div class="step-top"><span class="num">2</span><span class="time">cca 1 týden</span></div><h3>Návrh a&nbsp;pevná cena</h3><p>Sepíšu, co bude řešení umět, ukážu náhled obrazovek a&nbsp;pošlu pevnou cenu. Teprve pak se rozhodnete.</p></li><li class="card step"><div class="step-top"><span class="num">3</span><span class="time">typicky 3–6 týdnů</span></div><h3>Vývoj s&nbsp;průběžnými ukázkami</h3><p>Průběžně vidíte pokrok a&nbsp;můžete říct, co upravit. Žádná černá skříňka.</p></li><li class="card step"><div class="step-top"><span class="num">4</span><span class="time">průběžně</span></div><h3>Spuštění a&nbsp;péče</h3><p>Převedu data z&nbsp;tabulek, zaškolím vás a&nbsp;postarám se o&nbsp;servery, zálohy i&nbsp;další rozvoj.</p></li></ol>
+      <ol class="steps"><li class="card step"><div class="step-top"><span class="num">1</span><span class="time">do 24 h · zdarma</span></div><h3>15min hovor</h3><p>Projdeme, co vás dnes zdržuje. Řeknu vám, jestli a&nbsp;jak to jde – po telefonu nebo videohovorem.</p></li><li class="card step"><div class="step-top"><span class="num">2</span><span class="time">cca 1 týden</span></div><h3>Návrh a&nbsp;pevná cena</h3><p>Sepíšu, co bude řešení umět, ukážu náhled obrazovek a&nbsp;pošlu pevnou cenu. Teprve pak se rozhodnete.</p></li><li class="card step"><div class="step-top"><span class="num">3</span><span class="time">typicky <Fragment set:html={termin("app")} /></span></div><h3>Vývoj s&nbsp;průběžnými ukázkami</h3><p>Průběžně vidíte pokrok a&nbsp;můžete říct, co upravit. Žádná černá skříňka.</p></li><li class="card step"><div class="step-top"><span class="num">4</span><span class="time">průběžně</span></div><h3>Spuštění a&nbsp;péče</h3><p>Převedu data z&nbsp;tabulek, zaškolím vás a&nbsp;postarám se o&nbsp;servery, zálohy i&nbsp;další rozvoj.</p></li></ol>
     </div>
   </section>
 
@@ -83,7 +84,7 @@ const jsonLd = graph(
       <div class="head"><div><span class="kicker">Cena</span><h2>Kolik stojí vývoj aplikace na míru</h2></div></div>
       <div class="card price-card gb">
         <div class="price-big"><small>Cena</small><b class="gt">od <Fragment set:html={castka("app")} /></b><span>jednorázově, bez licencí za uživatele</span></div>
-        <div><ul><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Pevnou cenu dostanete po úvodním hovoru – co si odsouhlasíme, to platí.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Začít můžete i&nbsp;menší první verzí a&nbsp;rozšiřovat, až to bude dávat smysl.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Provoz a&nbsp;správa se platí zvlášť, od <Fragment set:html={castka("srv")} /> měsíčně.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Nejsem plátce DPH, takže uvedené ceny jsou konečné.</li></ul><p class="price-note">Výsledná cena záleží na rozsahu – co má řešení umět a&nbsp;na co ho napojíme. Přesnou cenu vám řeknu po úvodním hovoru. Podrobněji v&nbsp;článku <a href="/clanky/kolik-stoji-aplikace-na-miru/">Kolik stojí aplikace na míru a&nbsp;co cenu ovlivňuje</a>.</p><a href="/#kalkulacka" class="link-cta">Spočítejte si, kolik vás stojí ruční práce <span class="arr" aria-hidden="true">→</span></a></div>
+        <div><ul><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Pevnou cenu dostanete po úvodním hovoru – co si odsouhlasíme, to platí.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>První verze bývá hotová typicky za <Fragment set:html={termin("app")} /> od schválení rozsahu.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Začít můžete i&nbsp;menší první verzí a&nbsp;rozšiřovat, až to bude dávat smysl.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Provoz a&nbsp;správa se platí zvlášť, od <Fragment set:html={castka("srv")} /> měsíčně.</li><li><span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>Nejsem plátce DPH, takže uvedené ceny jsou konečné.</li></ul><p class="price-note">Výsledná cena záleží na rozsahu – co má řešení umět a&nbsp;na co ho napojíme. Přesnou cenu vám řeknu po úvodním hovoru. Podrobněji v&nbsp;článku <a href="/clanky/kolik-stoji-aplikace-na-miru/">Kolik stojí aplikace na míru a&nbsp;co cenu ovlivňuje</a>.</p><a href="/#kalkulacka" class="link-cta">Spočítejte si, kolik vás stojí ruční práce <span class="arr" aria-hidden="true">→</span></a></div>
       </div>
     </div>
   </section>
@@ -95,6 +96,7 @@ const jsonLd = graph(
       <p class="refs-more"><a href="/#reference" class="link-cta">Všechny reference <span class="arr" aria-hidden="true">→</span></a><a href="/archiv/" class="link-cta" data-cta="refs_archiv">Starší projekty v&nbsp;archivu <span class="arr" aria-hidden="true">→</span></a></p>
     </div>
   </section>
+  <Praxe sluzba="app" heading="Co nového v&nbsp;aplikacích, které jsem postavil" />
   <Faq heading="Časté otázky k&nbsp;vývoji aplikací" items={faq} />
   <OtherServices ids={["mob", "web", "shop", "srv"]} />
 </Sub>

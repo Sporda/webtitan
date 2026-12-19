@@ -1,0 +1,19 @@
+---
+// Sekce „Z praxe“ na stránce služby: nejnovější zápisy z data/aktuality.ts, které ke službě patří (`sluzba` nebo `tez`).
+// Bez zápisu se sekce nevypíše – první zápis ke službě ji na stránce sám ukáže. Karty jsou stejné jako na /aktuality/.
+import AktualitaCard from "./AktualitaCard.astro";
+import { aktualityKeSluzbe } from "../data/aktuality";
+import type { SluzbaId } from "../data/sluzby";
+interface Props { sluzba: SluzbaId; heading: string }
+const { sluzba, heading } = Astro.props;
+const zapisy = aktualityKeSluzbe(sluzba).slice(0, 3);
+---
+{zapisy.length > 0 && (
+  <section class="sec" id="z-praxe">
+    <div class="wrap">
+      <div class="head"><div><span class="kicker">Z praxe</span><h2 set:html={heading}></h2></div><p>Krátké zápisy z&nbsp;posledních zakázek – co bylo potřeba, co jsem udělal a&nbsp;výsledek v&nbsp;číslech.</p></div>
+      <div class={zapisy.length === 2 ? "news-grid news-2" : "news-grid"}>{zapisy.map((a) => <AktualitaCard a={a} />)}</div>
+      <p class="refs-more"><a href="/aktuality/" class="link-cta" data-cta={`praxe_${sluzba}_all`}>Všechny aktuality <span class="arr" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+)}
