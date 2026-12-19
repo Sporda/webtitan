@@ -47,7 +47,7 @@ const uvodMobilSrcset = [780, 1170].map((w) => `${UVOD}/penzion-mobil-${w}.webp 
 /** Pozadí snímku: fotka (na telefonu výřez na výšku) nebo tmavá plocha s tónem snímku. */
 const pozadi = (s: SnimekUvodu) => [
   `--ton: ${s.ton}`,
-  ...(s.pozadi ? [`--bg: url(${UVOD}/${s.pozadi.soubor}-1920.webp)`, `--bg-m: url(${UVOD}/${s.pozadi.soubor}-mobil-900.webp)`, `--pos: ${s.pozadi.pozice}`, `--pos-m: ${s.pozadi.poziceMobil}`] : []),
+  ...(s.pozadi ? [`--hs-foto: url(${UVOD}/${s.pozadi.soubor}-1920.webp)`, `--hs-foto-m: url(${UVOD}/${s.pozadi.soubor}-mobil-900.webp)`, `--pos: ${s.pozadi.pozice}`, `--pos-m: ${s.pozadi.poziceMobil}`] : []),
 ].join("; ");
 /** Titulek po slovech (slova se při přepnutí vysunou zespodu); &nbsp; drží slova pohromadě i tady. */
 const poSlovech = (html: string) => html.split(" ").map((w) => `<span class="w"><span>${w}</span></span>`).join(" ");

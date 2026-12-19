@@ -126,7 +126,9 @@
     background: #0b1119;
   }
   .hs-bgs { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-  .hs-bg { position: absolute; inset: 0; opacity: 0; background: var(--bg, none) var(--pos, center) / cover no-repeat, color-mix(in oklab, var(--ton) 16%, #0b1119); }
+  /* --hs-foto, ne --bg: to je barva stránky z :root a u snímku bez fotky by se dosadila místo obrázku – celé pozadí
+     by pak bylo neplatné, tedy průhledné */
+  .hs-bg { position: absolute; inset: 0; opacity: 0; background: var(--hs-foto, none) var(--pos, center) / cover no-repeat, color-mix(in oklab, var(--ton) 16%, #0b1119); }
   .hs-bg.is-on { opacity: 1; z-index: 2; }
   .hs-bg.is-prev { opacity: 1; z-index: 1; }
   /* fotka je jen kulisa: tmavší nahoře pod textem, dole přechází do tmavé sekce s dalšími demy */
@@ -268,7 +270,7 @@
      aspoň 280 px. Popis a lišta jsou pod snímkem, ne přes něj; v liště jen čísla a průběh. */
   @media (max-width: 640px) {
     .hero { height: auto; min-height: 100svh; max-height: none; }
-    .hs-bg { background-image: var(--bg-m, none); background-position: var(--pos-m, center); }
+    .hs-bg { background-image: var(--hs-foto-m, none); background-position: var(--pos-m, center); }
     .hs { flex: 1 0 auto; }
     .hs-stage { flex: 1 0 280px; }
     .hs-shots { border-radius: 14px 14px 0 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent); mask-image: linear-gradient(#000 calc(100% - 90px), transparent); }
