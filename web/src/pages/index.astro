@@ -35,7 +35,7 @@ const faq = otazky(["jak-probiha-15min-hovor", "kde-pusobite-muzeme-potkat", "ko
 const jsonLd = graph(PERSON, BUSINESS, WEBSITE, { "@id": "https://webtitan.cz/#faq", ...faqLd(faq) });
 
 /** Úvod: poslední projekty se samy střídají (data/uvod.ts, src/scripts/hero.js). První je penzion demo – jeho snímky
- *  (public/assets/uvod/) se přednačítají, ostatní se stáhnou až po načtení stránky. Ostatní běžící dema jsou
+ *  (public/assets/uvod/) se přednačítají, ostatní se stahují postupně (hero.js). Ostatní běžící dema jsou
  *  v přehlídce hned pod úvodem (#ukazky). */
 const penzion = DEMA.find((d) => d.id === "penzion")!;
 const dalsiDema = demaOnline().filter((d) => d.id !== penzion.id).map((d) => d.id);
@@ -76,7 +76,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
 <main>
   <!-- ================= HERO: nahoře nadpis (vlevo) a nabídka s tlačítky (vpravo), pod tím poslední projekty, které se
        samy střídají (data/uvod.ts, src/scripts/hero.js): snímek přes celou šířku, dole zprůhledněný, v jeho spodní části
-       popis s odkazem a lišta s průběhem a tlačítkem zastavit. Pozadí úvodu se mění se snímkem.
+       popis s odkazem a lišta s průběhem a tlačítkem zastavit, po stranách snímku šipky. Pozadí úvodu se mění se snímkem.
        Snímek je odkaz jen pro myš (stejný odkaz je v popisu). Bez JavaScriptu je vidět jen první snímek. ================= -->
   <section class="hero" id="hero">
     <div class="hs-bgs" aria-hidden="true">
@@ -101,25 +101,33 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         </div>
       </div>
       <div class="hs" role="region" aria-roledescription="carousel" aria-label="Poslední projekty">
-        <div class="hs-shots">
-          {UVOD_SNIMKY.map((s, i) => (
-            <a class={i ? "hs-shot" : "hs-shot is-on"} href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_shot_${s.id}`} tabindex="-1" aria-hidden="true" hidden={i > 0} style={s.vyrez ? `--vyrez: ${s.vyrez}` : undefined}>
-              <span class="hs-in">
-                {i === 0 ? (
-                  <picture>
-                    <source media="(max-width: 640px)" srcset={uvodMobilSrcset} sizes="calc(100vw - 32px)" width="1170" height="1560">
-                    <img src={`${UVOD}/penzion-1600.webp`} srcset={uvodSrcset} sizes={uvodSizes} alt={s.alt} width="2880" height="1800" fetchpriority="high" decoding="async">
-                  </picture>
-                ) : (
-                  <img src={`${UKAZKY}/${s.obrazek}-1600.webp`} srcset={`${UKAZKY}/${s.obrazek}-800.webp 800w, ${UKAZKY}/${s.obrazek}-1600.webp 1600w`} sizes={uvodSizes} alt={s.alt} width="1600" height="1000" loading="lazy" decoding="async">
-                )}
-              </span>
-              {s.cislo && <span class="hs-num"><b set:html={s.cislo.hodnota} /><span set:html={s.cislo.popis} /></span>}
-            </a>
-          ))}
+        <div class="hs-stage">
+          <div class="hs-shots">
+            {UVOD_SNIMKY.map((s, i) => (
+              <a class={i ? "hs-shot" : "hs-shot is-on"} href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_shot_${s.id}`} tabindex="-1" aria-hidden="true" hidden={i > 0} style={s.vyrez ? `--vyrez: ${s.vyrez}` : undefined}>
+                <span class="hs-in">
+                  {i === 0 ? (
+                    <picture>
+                      <source media="(max-width: 640px)" srcset={uvodMobilSrcset} sizes="calc(100vw - 32px)" width="1170" height="1560">
+                      <img src={`${UVOD}/penzion-1600.webp`} srcset={uvodSrcset} sizes={uvodSizes} alt={s.alt} width="2880" height="1800" fetchpriority="high" decoding="async">
+                    </picture>
+                  ) : (
+                    <img src={`${UKAZKY}/${s.obrazek}-1600.webp`} srcset={`${UKAZKY}/${s.obrazek}-800.webp 800w, ${UKAZKY}/${s.obrazek}-1600.webp 1600w`} sizes={uvodSizes} alt={s.alt} width="1600" height="1000" loading="lazy" decoding="async">
+                  )}
+                </span>
+                {s.cislo && <span class="hs-num"><b set:html={s.cislo.hodnota} /><span set:html={s.cislo.popis} /></span>}
+              </a>
+            ))}
+          </div>
+          <button type="button" class="hs-arr hs-prev" aria-label="Předchozí projekt" aria-controls="hs-caps" data-step="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          </button>
+          <button type="button" class="hs-arr hs-next" aria-label="Další projekt" aria-controls="hs-caps" data-step="1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg>
+          </button>
         </div>
         <div class="hs-deck">
-          <div class="hs-caps" aria-live="off">
+          <div class="hs-caps" id="hs-caps" aria-live="off">
             {UVOD_SNIMKY.map((s, i) => (
               <div class="hs-cap" id={`hs-p-${s.id}`} role="tabpanel" aria-roledescription="slide" aria-label={`${i + 1} z ${UVOD_SNIMKY.length}`} hidden={i > 0}>
                 <span class="hs-k" set:html={s.druh} />

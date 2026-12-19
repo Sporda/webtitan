@@ -6,7 +6,7 @@ import Sub from "./Sub.astro";
 import Crumbs from "../components/Crumbs.astro";
 import CtaPair from "../components/CtaPair.astro";
 import AktualitaCard from "../components/AktualitaCard.astro";
-import { AKTUALITY, aktualita } from "../data/aktuality";
+import { AKTUALITY, aktualita, popisAktuality } from "../data/aktuality";
 import { sluzba } from "../data/sluzby";
 import { graph, articleLd, crumbsLd } from "../lib/ld";
 import { plain, datumCesky, bezZlomu } from "../lib/text";
@@ -15,7 +15,7 @@ interface Props { slug: string }
 const a = aktualita(Astro.props.slug);
 const s = sluzba(a.sluzba);
 const path = `/aktuality/${a.slug}/`;
-const description = plain(a.perex);
+const description = popisAktuality(a);
 const crumbs: [string, string][] = [["Domů", "/"], ["Aktuality", "/aktuality/"], [a.nazev, path]];
 const jsonLd = graph(
   articleLd({ path, headline: plain(a.titulek), description, published: a.datum }, "/aktuality/"),

@@ -3,8 +3,10 @@
 // a jen se usadí), starý pod ním odjede a ztmavne, pozadí úvodu se prolne, slova titulku se vysunou zespodu.
 // Vše jen transform a opacity (Web Animations). Lišta ukazuje průběh; přepínání se zastaví pod myší, při fokusu
 // z klávesnice, mimo obrazovku a na skryté kartě, natrvalo tlačítkem. Při omezeném pohybu se nic samo nepřepíná
-// a přepnutí je okamžité. Obrázky dalších snímků jsou skryté (hidden → nestahují se); odkryjí se po načtení
-// stránky v klidu, při najetí na lištu a nejpozději před přepnutím.
+// a přepnutí je okamžité. Obrázky dalších snímků jsou skryté (hidden → nestahují se). S předstihem se stáhne vždy jen
+// snímek, který přijde na řadu (po načtení stránky v klidu a po každém přepnutí, ne při šetření dat); jiný při najetí
+// na lištu nebo šipku, sousední při dotyku snímku, jinak nejpozději před přepnutím.
+// Ručně: záložky v liště (i šipkami na klávesnici), šipky po stranách snímku a na dotykové obrazovce tažení prstem.
 (() => {
   "use strict";
   const hs = document.querySelector(".hs");
@@ -22,6 +24,9 @@
   const CURTAIN = "cubic-bezier(.77, 0, .18, 1)", OUT = "cubic-bezier(.2, .8, .2, 1)";
   let cur = 0, prog = null, running = [], token = 0;
   let stopped = reduce, hover = false, focus = false, seen = true;
+  const saveData = !!navigator.connection?.saveData;
+  // o snímek vedle (dokola)
+  const near = step => (cur + step + n) % n;
 
   const warm = i => {
     if (bgs[i]) bgs[i].hidden = false;
@@ -30,6 +35,7 @@
     if (img.loading === "lazy") img.loading = "eager";
     return img;
   };
+  const warmNext = () => { if (!saveData) warm(near(1)); };
   // přepnout až s načteným obrázkem (nejdéle 1,5 s), ať opona neodkryje prázdný rám
   const ready = i => {
     const img = warm(i);
@@ -96,6 +102,7 @@
   function go(to, dir) {
     show(to, dir);
     startBar();
+    warmNext();
   }
   function setStopped(v) {
     stopped = v;
@@ -110,7 +117,7 @@
     t.addEventListener("click", () => {
       if (i === cur) return;
       go(i);
-      track("hero_slide", { slide: t.dataset.id });
+      track("hero_slide", { slide: t.dataset.id, how: "tab" });
     });
     t.addEventListener("keydown", e => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -123,6 +130,31 @@
     t.addEventListener("pointerenter", () => warm(i));
     t.addEventListener("focus", () => warm(i));
   });
+  // šipky a tažení: o snímek vedle, stejný směr opony jako šipky na klávesnici
+  function stepBy(step, how) {
+    const to = near(step);
+    go(to, step);
+    track("hero_slide", { slide: tabs[to].dataset.id, how });
+  }
+  $$(".hs-arr", hs).forEach(b => {
+    const step = Number(b.dataset.step);
+    b.addEventListener("click", () => stepBy(step, "arrow"));
+    b.addEventListener("pointerenter", () => warm(near(step)));
+  });
+  // tažení prstem po snímku: vodorovně aspoň 50 px a víc do strany než nahoru/dolů (svislé posouvání stránky zůstává)
+  const stage = $(".hs-stage", hs);
+  let sx = null, sy = 0;
+  stage.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    warm(near(1)); warm(near(-1));
+  }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) stepBy(dx < 0 ? 1 : -1, "swipe");
+  }, { passive: true });
   play.addEventListener("click", () => {
     setStopped(!stopped);
     track("hero_autoplay", { state: stopped ? "stop" : "play" });
@@ -136,7 +168,6 @@
 
   if (!reduce) play.hidden = false;
   setStopped(reduce);
-  if (!navigator.connection?.saveData) {
-    addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => { for (let i = 1; i < n; i++) warm(i); }), { once: true });
-  }
+  if (document.readyState === "complete") warmNext();
+  else addEventListener("load", () => (window.requestIdleCallback || setTimeout)(warmNext), { once: true });
 })();

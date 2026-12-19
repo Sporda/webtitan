@@ -76,7 +76,8 @@ JSON-LD, „Mohlo by vás zajímat“ i sitemapa se doplní samy. Po větší ú
 **Nová aktualita:** přidat záznam nahoru do `web/src/data/aktuality.ts` a stránku
 `web/src/pages/aktuality/<slug>/index.astro` s textem uvnitř `<Aktualita slug="…">…</Aktualita>` (nadpisy `h2`,
 seznamy `ul.list` / `ol.list`, tabulka v `div.tbl-wrap`, rámeček `div.callout`). Karta v rozcestníku, pás na úvodní
-stránce, „Další zápisy“, JSON-LD i sitemapa se doplní samy. Školy a úřady jmenovat jen se souhlasem a nepsat,
+stránce, „Další zápisy“, JSON-LD i sitemapa se doplní samy. Popis pro vyhledávače je perex; když má perex přes 160
+znaků, build skončí chybou a zápis potřebuje kratší `popis`. Školy a úřady jmenovat jen se souhlasem a nepsat,
 co bylo u klienta dřív špatně nastavené (návod pro útočníka).
 
 ### Poptávky z podstránek a odkud přišly
@@ -106,11 +107,12 @@ co bylo u klienta dřív špatně nastavené (návod pro útočníka).
   obrazovka (`height: 100svh`, nejvýš 1200 px; na telefonu se protáhne, aby ze snímku zůstalo aspoň 280 px): nahoře
   nadpis a nabídka s tlačítky „Domluvit 15min hovor“ a „Proklikat živá dema“, pod tím snímek projektu přes celou šířku,
   dole zprůhledněný, v jeho spodní části popis s odkazem a lišta s průběhem a tlačítkem zastavit (na telefonu pod
-  snímkem). Pozadí úvodu (`.hs-bg`) je fotka, nebo tmavá plocha jemně tónovaná barvou snímku (`ton`), a mění se s ním.
+  snímkem), po stranách snímku šipky předchozí / další (`.hs-arr`, jen s JavaScriptem). Pozadí úvodu (`.hs-bg`) je fotka, nebo tmavá plocha jemně tónovaná barvou snímku (`ton`), a mění se s ním.
   První snímek je penzion demo a musí zůstat první – jeho obrázky se přednačítají. Snímky dalších projektů
   v `web/public/assets/ukazky/` (jako přehlídka dem; `web-markop-okna` = markopokna.cz 1440×900 při 2×).
   Obrázky v `web/public/assets/uvod/`: `penzion-2400/1600/1200.webp` (demo 1440×900 při 2× s `?theme=dark`, bez lišty
   „Chci takový systém“), `penzion-mobil-1170/780.webp` (mobil 390×844 při 3×, horních 1560 px), `chata-1920.webp`
+  (pozadí na počítači je ztmavené a většinou pod snímkem, proto stačí `cwebp -q 50 -m 6 -resize 1920 0`, stejně `svah-1920`)
   a `chata-mobil-900.webp` (fotka z `projekty/penzion-demo/frontend/public/wall/`, Ezra Jeffrey-Comeau, licence Unsplash),
   `svah-1920.webp` a `svah-mobil-900.webp` (výřez na výšku; fotka sjezdovky z `projekty/lyzak-demo/backend/public/foto/`,
   Kelsey Booth, licence Unsplash).
@@ -122,7 +124,7 @@ co bylo u klienta dřív špatně nastavené (návod pro útočníka).
 ### Animace
 
 - Jen `opacity` / `transform` (bez přepočtu rozvržení), s `prefers-reduced-motion: reduce` se nic nehýbe a nic není schované.
-- Úvod (hlavní stránka `.hero-title > *`, `.hero-act`, snímky `.hs-shots` a popis `.hs-deck`, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
+- Úvod (hlavní stránka `.hero-title > *`, `.hero-act` a popis `.hs-deck` – rám se snímky stojí, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
   jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP). Přepnutí dema v přehlídce snímek jen prolne
   (Web Animations v `reel.js`). Snímek penzionu v úvodu hlavní stránky se načítá hned (`fetchpriority=high`, preload
   zvlášť pro počítač a telefon v `index.astro`).
@@ -130,8 +132,12 @@ co bylo u klienta dřív špatně nastavené (návod pro útočníka).
   doleva, vnitřní opačně, takže obrázek stojí a jen se usadí), starý pod ním odjede a ztmavne, pozadí se prolne, slova
   titulku se vysunou zespodu. Snímek je vidět 7 s, průběh ukazuje lišta. Zastaví se pod myší, při fokusu z klávesnice,
   mimo obrazovku a na skryté kartě, natrvalo tlačítkem; ovládání podle APG carousel (záložky, šipky, Home/End,
-  `aria-live` vypnuté jen při samočinném přepínání). S `prefers-reduced-motion` se nic samo nepřepíná, tlačítko
-  zastavit není a přepnutí je okamžité. Obrázky dalších snímků jsou skryté (`hidden`) a stáhnou se po načtení stránky.
+  `aria-live` vypnuté jen při samočinném přepínání), k tomu šipky po stranách snímku a na dotykové obrazovce tažení
+  prstem do strany (svislé posouvání stránky zůstává). S `prefers-reduced-motion` se nic samo nepřepíná, tlačítko
+  zastavit není a přepnutí je okamžité. Obrázky dalších snímků jsou skryté (`hidden`) a stahují se postupně: s předstihem
+  vždy jen snímek, který přijde na řadu (po načtení stránky a po každém přepnutí), jiný při najetí na lištu nebo šipku.
+  Rám se snímky při načtení nedosedá (jen text): první snímek se musí vykreslit celý na obrazovce, jinak prohlížeč
+  započítá další snímek jako větší obsah a LCP naskočí až po prvním přepnutí.
 - Mikrointerakce (stisk tlačítek, přejíždějící přepínače, zvýraznění formuláře po kliknutí) jsou ve sdílené vrstvě
   `assets/motion.css` a `motion.js` na všech stránkách.
 - Objevení při posouvání: hlavní stránka třída `.rv` (skrývá se jen s `html.js`), podstránky a články ji `lead.js`

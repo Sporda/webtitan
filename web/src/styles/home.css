@@ -152,6 +152,7 @@
   /* snímky: výška = zbytek obrazovky, dole se zprůhlední; tenký světlý okraj jako u okna. Střídají se uvnitř
      nehybného rámu (.hs-shots), takže maska i okraj při přechodu stojí. */
   .hs { position: relative; flex: 1 1 0; min-height: 0; margin-top: clamp(28px, 5vh, 56px); display: flex; flex-direction: column; }
+  .hs-stage { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; touch-action: pan-y pinch-zoom; }
   .hs-shots {
     position: relative;
     flex: 1 1 0;
@@ -188,6 +189,36 @@
   }
   .hs-num b { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 3.6vw, 48px); letter-spacing: -.04em; line-height: 1; color: #8fe0bd; }
   .hs-num span { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ink-2); }
+  /* šipky po stranách snímku (jen s JavaScriptem): ve výšce, kde snímek ještě není ztmavený popisem; kartička
+     s číslem se jim odsune */
+  .hs-arr {
+    position: absolute;
+    z-index: 4;
+    top: calc(40% - 26px);
+    display: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 237, 226, .26);
+    background: rgba(11, 17, 25, .56);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 14px 36px -16px rgba(0, 0, 0, .7);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+    transition: background .2s, border-color .2s, color .2s, transform .2s cubic-bezier(.2, .8, .2, 1);
+  }
+  .js .hs-arr { display: grid; }
+  .hs-prev { left: clamp(12px, 1.6vw, 22px); }
+  .hs-next { right: clamp(12px, 1.6vw, 22px); }
+  .hs-arr svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .hs-arr:hover { background: var(--ink); border-color: var(--ink); color: #0b1119; }
+  .hs-prev:hover svg { transform: translateX(-2px); }
+  .hs-next:hover svg { transform: translateX(2px); }
+  .hs-arr:active { transform: scale(.94); }
+  .js .hs-num { right: calc(clamp(12px, 1.6vw, 22px) + 64px); }
 
   /* popis a lišta: ve spodní, zprůhledněné části snímku; pod nimi ještě ztmavení kvůli čitelnosti */
   .hs-deck { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 40px; padding: 0 clamp(16px, 2.4vw, 32px) clamp(16px, 3vh, 28px); }
@@ -239,9 +270,14 @@
     .hero { height: auto; min-height: 100svh; max-height: none; }
     .hs-bg { background-image: var(--bg-m, none); background-position: var(--pos-m, center); }
     .hs { flex: 1 0 auto; }
-    .hs-shots { flex: 1 0 280px; border-radius: 14px 14px 0 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent); mask-image: linear-gradient(#000 calc(100% - 90px), transparent); }
+    .hs-stage { flex: 1 0 280px; }
+    .hs-shots { border-radius: 14px 14px 0 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent); mask-image: linear-gradient(#000 calc(100% - 90px), transparent); }
     .hs-in img { object-position: var(--vyrez, left top); }
-    .hs-num { top: 12px; right: 12px; max-width: 170px; padding: 12px 14px 13px; border-radius: 14px; }
+    .hs-arr { top: calc(50% - 22px); width: 44px; height: 44px; }
+    .hs-prev { left: 8px; }
+    .hs-next { right: 8px; }
+    .hs-arr svg { width: 20px; height: 20px; }
+    .hs-num, .js .hs-num { top: 12px; right: 12px; max-width: 170px; padding: 12px 14px 13px; border-radius: 14px; }
     .hs-num b { font-size: 28px; }
     .hs-num span { font-size: 12.5px; }
     .hs-deck { position: static; padding: 14px 0 22px; }
@@ -879,12 +915,13 @@
   /* objevení při posouvání – jen s JavaScriptem (bez něj je vše vidět hned); sourozenci postupně přes --d */
   .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0s); }
   .js .rv.in { opacity: 1; transform: none; }
-  /* úvod: je vidět od prvního vykreslení, jen se jemně usadí (bez průhlednosti → nezdrží hlavní obsah) */
-  .hero-title > *, .hero-act, .hs-shots, .hs-deck { animation: settle .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  /* úvod: je vidět od prvního vykreslení, jen se jemně usadí (bez průhlednosti → nezdrží hlavní obsah).
+     Rám se snímky stojí: kdyby dosedal zespodu, první snímek by se vykreslil kousek pod okrajem obrazovky a prohlížeč
+     by pak každý další snímek (celý vidět) započítal jako větší obsah – LCP by naskočilo až po prvním přepnutí (7 s). */
+  .hero-title > *, .hero-act, .hs-deck { animation: settle .7s cubic-bezier(.2, .8, .2, 1) backwards; }
   .hero-title > :nth-child(2) { animation-delay: .05s; }
   .hero-act { animation-delay: .1s; }
-  .hs-shots { animation-delay: .16s; }
-  .hs-deck { animation-delay: .24s; }
+  .hs-deck { animation-delay: .2s; }
   @keyframes settle { from { transform: translateY(12px); } }
   /* odeslaný formulář: kroužek naskočí a fajfka se dokreslí */
   .done-ic { animation: pop-in .45s cubic-bezier(.2, .8, .2, 1.2) backwards; }
