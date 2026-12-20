@@ -23,6 +23,8 @@ import Footer from "../components/Footer.astro";
 import FaqItems from "../components/FaqItems.astro";
 import MobileBar from "../components/MobileBar.astro";
 import homeCss from "../styles/home.css?raw";
+// spodní polovina stránky (aktuality až kontakt a okno při odchodu) – připojuje se za home.css
+import home2Css from "../styles/home-2.css?raw";
 import homeJs from "../scripts/home.js?raw";
 import { minJs } from "../lib/minify";
 import { otazky } from "../data/otazky";
@@ -42,7 +44,8 @@ const dalsiDema = demaOnline().filter((d) => d.id !== penzion.id).map((d) => d.i
 const UVOD = "/assets/uvod";
 const UKAZKY = "/assets/ukazky";
 const uvodSrcset = [1200, 1600, 2400].map((w) => `${UVOD}/penzion-${w}.webp ${w}w`).join(", ");
-const uvodSizes = "(max-width: 1240px) calc(100vw - 48px), 1192px";
+/** Šířka snímku ve skleněném okně (home.css „úvod“): pod sebou přes celou šířku, vedle textu pravý sloupec. */
+const uvodSizes = "(max-width: 960px) calc(93vw - 20px), (max-width: 1415px) calc(47.6vw - 20px), 654px";
 const uvodMobilSrcset = [780, 1170].map((w) => `${UVOD}/penzion-mobil-${w}.webp ${w}w`).join(", ");
 /** Pozadí snímku: fotka (na telefonu výřez na výšku) nebo tmavá plocha s tónem snímku. */
 const pozadi = (s: SnimekUvodu) => [
@@ -64,7 +67,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   description={BUSINESS.description}
   path="/"
   og={{ title: "Jan Šporek – vývoj aplikací na míru, tvorba webů a e-shopů", description: "Vývoj aplikací na míru, mobilní aplikace, tvorba webů a e-shopů pro firmy ze západních Čech. Pevná cena předem, nezávazný 15min hovor zdarma.", imageAlt: "Jan Šporek – WebTitan: aplikace, weby a e-shopy na míru" }}
-  css={homeCss}
+  css={homeCss + home2Css}
   jsonLd={jsonLd}
 >
 <link slot="head" rel="preload" as="image" imagesrcset={uvodSrcset} imagesizes={uvodSizes} media="(min-width: 641px)" type="image/webp" fetchpriority="high">
@@ -74,35 +77,35 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
 <Nav variant="home" />
 
 <main>
-  <!-- ================= HERO: nahoře nadpis (vlevo) a nabídka s tlačítky (vpravo), pod tím poslední projekty, které se
-       samy střídají (data/uvod.ts, src/scripts/hero.js): snímek přes celou šířku, dole zprůhledněný, v jeho spodní části
-       popis s odkazem a lišta s průběhem a tlačítkem zastavit, po stranách snímku šipky. Pozadí úvodu se mění se snímkem.
-       Snímek je odkaz jen pro myš (stejný odkaz je v popisu). Bez JavaScriptu je vidět jen první snímek. ================= -->
+  <!-- ================= ÚVOD (vzhled „Sklo“): vlevo popisek, nadpis, nabídka s tlačítky a dole tři skleněné dlaždice
+       s čísly; vpravo poslední projekty, které se samy střídají (data/uvod.ts, src/scripts/hero.js): skleněné okno se
+       snímkem a pod ním popisem s odkazem, po stranách snímku šipky, pod oknem skleněná kapsle s tlačítkem zastavit
+       a záložkami s průběhem. Pozadí úvodu se mění se snímkem. Snímek je odkaz jen pro myš (stejný odkaz je v popisu).
+       Bez JavaScriptu je vidět jen první snímek. Na užší obrazovce jde všechno pod sebe (dlaždice až pod kapsli). ================= -->
   <section class="hero" id="hero">
     <div class="hs-bgs" aria-hidden="true">
       {UVOD_SNIMKY.map((s, i) => <div class={i ? "hs-bg" : "hs-bg is-on"} style={pozadi(s)} hidden={i > 0}></div>)}
     </div>
     <div class="wrap">
-      <div class="hero-head">
-        <div class="hero-title">
-          <p class="hero-who">
-            <span class="avatar sm" role="img" aria-label="Jan Šporek"></span>
-            <span><b>Jan Šporek</b> · vývojář na volné noze, Sokolov</span>
-            {VOLNA_KAPACITA && <span class="cap-badge">{VOLNA_KAPACITA}</span>}
-          </p>
-          <h1>Aplikace, weby a&nbsp;<span class="nw">e-shopy</span> na&nbsp;míru</h1>
-        </div>
-        <div class="hero-act">
-          <p class="lead">Rezervace pro penzion, systém pro dílnu nebo <span class="nw">e-shop</span> – navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena i&nbsp;termín předem: aplikace od&nbsp;<Fragment set:html={castka("app")} /> za&nbsp;<Fragment set:html={termin("app")} />, web od&nbsp;<Fragment set:html={castka("web")} /> za&nbsp;<Fragment set:html={termin("web")} />.</p>
-          <div class="dual">
-            <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
-            <a href="#ukazky" class="btn btn-line" data-cta="hero_demo">Proklikat živá dema <span class="arr" aria-hidden="true">↓</span></a>
-          </div>
+      <div class="hero-title">
+        <p class="hero-who">
+          <span class="avatar sm" role="img" aria-label="Jan Šporek"></span>
+          <span><b>Jan Šporek</b> · vývojář na volné noze, Sokolov</span>
+          {VOLNA_KAPACITA && <span class="cap-badge">{VOLNA_KAPACITA}</span>}
+        </p>
+        <h1>Aplikace, weby a&nbsp;<span class="nw">e-shopy</span> <em>na&nbsp;míru</em></h1>
+      </div>
+      <div class="hero-act">
+        <p class="lead">Rezervace pro penzion, systém pro dílnu nebo <span class="nw">e-shop</span> – navrhnu, naprogramuji a&nbsp;pohlídám sám. Pevná cena i&nbsp;termín předem: <b>aplikace od&nbsp;<Fragment set:html={castka("app")} /></b> za&nbsp;<Fragment set:html={termin("app")} />, <b>web od&nbsp;<Fragment set:html={castka("web")} /></b> za&nbsp;<Fragment set:html={termin("web")} />.</p>
+        <div class="dual">
+          <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="hero_call"><svg><use href="#i-phone"/></svg>Domluvit 15min hovor</a>
+          <a href="#ukazky" class="btn btn-line" data-cta="hero_demo">Proklikat živá dema <span class="arr" aria-hidden="true">↓</span></a>
         </div>
       </div>
       <div class="hs" role="region" aria-roledescription="carousel" aria-label="Poslední projekty">
-        <div class="hs-stage">
-          <div class="hs-shots">
+        <div class="hs-win glass">
+          <div class="hs-stage">
+            <div class="hs-shots">
             {UVOD_SNIMKY.map((s, i) => (
               <a class={i ? "hs-shot" : "hs-shot is-on"} href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_shot_${s.id}`} tabindex="-1" aria-hidden="true" hidden={i > 0} style={s.vyrez ? `--vyrez: ${s.vyrez}` : undefined}>
                 <span class="hs-in">
@@ -118,40 +121,46 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
                 {s.cislo && <span class="hs-num"><b set:html={s.cislo.hodnota} /><span set:html={s.cislo.popis} /></span>}
               </a>
             ))}
+            </div>
+            <span class="hs-chip" aria-hidden="true">Poslední projekty</span>
+            <button type="button" class="hs-arr hs-prev" aria-label="Předchozí projekt" aria-controls="hs-caps" data-step="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+            </button>
+            <button type="button" class="hs-arr hs-next" aria-label="Další projekt" aria-controls="hs-caps" data-step="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg>
+            </button>
           </div>
-          <button type="button" class="hs-arr hs-prev" aria-label="Předchozí projekt" aria-controls="hs-caps" data-step="-1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
-          </button>
-          <button type="button" class="hs-arr hs-next" aria-label="Další projekt" aria-controls="hs-caps" data-step="1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg>
-          </button>
-        </div>
-        <div class="hs-deck">
           <div class="hs-caps" id="hs-caps" aria-live="off">
             {UVOD_SNIMKY.map((s, i) => (
               <div class="hs-cap" id={`hs-p-${s.id}`} role="tabpanel" aria-roledescription="slide" aria-label={`${i + 1} z ${UVOD_SNIMKY.length}`} hidden={i > 0}>
                 <span class="hs-k" set:html={s.druh} />
                 <p class="hs-t" set:html={poSlovech(s.titulek)} />
-                <a class="hs-go link-cta" href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_slide_${s.id}`}>{s.odkaz.text} <span class="arr" aria-hidden="true">{s.odkaz.ven ? "↗" : "→"}</span></a>
+                <a class="hs-go" href={s.odkaz.url} target={s.odkaz.ven ? "_blank" : undefined} rel={s.odkaz.ven ? "noopener" : undefined} data-cta={`hero_slide_${s.id}`}>{s.odkaz.text} <span class="arr" aria-hidden="true">{s.odkaz.ven ? "↗" : "→"}</span></a>
               </div>
             ))}
           </div>
-          <div class="hs-ctrl">
-            <button type="button" class="hs-play" aria-label="Zastavit přepínání projektů" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hs-i-pause" d="M8.5 5.5v13M15.5 5.5v13" /><path class="hs-i-play" d="M8 5.2v13.6L19 12z" /></svg>
-            </button>
-            <div class="hs-rail" role="tablist" aria-label="Poslední projekty">
-              {UVOD_SNIMKY.map((s, i) => (
-                <button type="button" role="tab" id={`hs-t-${s.id}`} aria-controls={`hs-p-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0} data-id={s.id}>
-                  <span class="hs-bar" aria-hidden="true"><i></i></span>
-                  <span class="hs-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <span class="hs-l">{s.stitek}</span>
-                </button>
-              ))}
-            </div>
+        </div>
+        <div class="hs-ctrl glass">
+          <button type="button" class="hs-play" aria-label="Zastavit přepínání projektů" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hs-i-pause" d="M8.5 5.5v13M15.5 5.5v13" /><path class="hs-i-play" d="M8 5.2v13.6L19 12z" /></svg>
+          </button>
+          <div class="hs-rail" role="tablist" aria-label="Poslední projekty">
+            {UVOD_SNIMKY.map((s, i) => (
+              <button type="button" role="tab" id={`hs-t-${s.id}`} aria-controls={`hs-p-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0} data-id={s.id}>
+                <span class="hs-bar" aria-hidden="true"><i></i></span>
+                <span class="hs-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span class="hs-l">{s.stitek}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
+      <!-- čísla: skleněné dlaždice (vedle snímku vlevo dole, na užší obrazovce pod kapslí) -->
+      <ul class="hero-facts" aria-label="Praxe v číslech">
+        <li class="glass hf"><b>20+</b><span>let praxe – weby stavím od roku 2006</span></li>
+        <li class="glass hf"><b>23</b><span>realizovaných aplikací, webů a&nbsp;<span class="nw">e-shopů</span></span></li>
+        <li class="glass hf"><b>24&nbsp;h</b><span>do odpovědi na poptávku (v&nbsp;pracovní dny)</span></li>
+      </ul>
     </div>
   </section>
 
@@ -166,37 +175,18 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     </div>
   </section>
 
-  <!-- ================= ČÍSLA A KLIENTI ================= -->
-  <section class="proof" aria-label="Praxe a klienti">
+  <!-- ================= KLIENTI: pás „Realizace pro“ na písku (čísla jsou v úvodu) ================= -->
+  <section class="proof" aria-label="Klienti">
     <div class="wrap">
-      <div class="bento">
-        <div class="card stat">
-          <div class="stat-top"><b class="gt">20+</b><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></span></div>
-          <span>let praxe – weby stavím od roku 2006</span>
-        </div>
-        <div class="card stat">
-          <div class="stat-top"><b class="gt">23</b><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg></span></div>
-          <span>realizovaných aplikací, webů a&nbsp;e-shopů</span>
-        </div>
-        <div class="card stat">
-          <div class="stat-top"><b class="gt">24&nbsp;h</b><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></span></div>
-          <span>do odpovědi na poptávku (v&nbsp;pracovní dny)</span>
-        </div>
-        <div class="card stat">
-          <div class="stat-top"><b class="gt">1</b><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span></div>
-          <span>člověk od návrhu přes vývoj po provoz</span>
-        </div>
-
-        <div class="card clients">
-          <span class="lbl">Realizace pro</span>
-          <div class="marquee" aria-label="Vybraní klienti">
-            <div class="marquee-track">
-              {KLIENTI.map((k) => <span>{k}</span>)}
-              {KLIENTI.map((k) => <span aria-hidden="true">{k}</span>)}
-            </div>
+      <div class="clients">
+        <span class="lbl">Realizace pro</span>
+        <div class="marquee" aria-label="Vybraní klienti">
+          <div class="marquee-track">
+            {KLIENTI.map((k) => <span>{k}</span>)}
+            {KLIENTI.map((k) => <span aria-hidden="true">{k}</span>)}
           </div>
-          <span class="clients-pro">Část zakázek vznikla pro <a href={ZADAVATELE.vujo.url} target="_blank" rel="noopener">{ZADAVATELE.vujo.nazev}</a></span>
         </div>
+        <span class="clients-pro">Část zakázek vznikla pro <a href={ZADAVATELE.vujo.url} target="_blank" rel="noopener">{ZADAVATELE.vujo.nazev}</a></span>
       </div>
     </div>
   </section>
@@ -212,7 +202,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         {NAVRHY.map((s) => {
           const vse = s.navrhy.every((n) => n.vybrany);
           return (
-            <div class="card nv-set">
+            <div class="nv-set">
               <div class="nv-head">
                 <h3>{s.projekt}</h3>
                 <p set:html={s.obor} />
@@ -244,45 +234,45 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   </section>
 
   <!-- ================= PAINS ================= -->
-  <section class="sec" id="problemy">
+  <section class="sec alt" id="problemy">
     <div class="wrap">
       <div class="head rv">
         <div><span class="kicker gt">Poznáváte se?</span><h2>Tohle slýchám od podnikatelů nejčastěji</h2></div>
         <p>Pokud vám aspoň jeden bod zní povědomě, má smysl se pobavit. Většinu z&nbsp;toho jde vyřešit rychleji a&nbsp;levněji, než čekáte.</p>
       </div>
       <div class="pains">
-        <article class="card pain lift rv">
+        <article class="pain rv">
           <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
           <h3>Excel, kterému rozumí jen jeden člověk</h3>
           <p>Když je na dovolené, nikdo neví, co platí. A&nbsp;verzí té tabulky je pět.</p>
         </article>
-        <article class="card pain lift rv">
+        <article class="pain rv">
           <span class="ic"><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg></span>
           <h3>Termíny v&nbsp;diáři a&nbsp;v&nbsp;hlavě</h3>
           <p>Stačí jeden zapomenutý termín a&nbsp;zákazník příště zavolá jinam.</p>
         </article>
-        <article class="card pain lift rv">
+        <article class="pain rv">
           <span class="ic"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
           <h3>Pořád dokola stejné přepisování</h3>
           <p>Objednávky, rezervace a&nbsp;výkazy přepisujete ručně z&nbsp;jednoho místa do druhého.</p>
         </article>
-        <article class="card pain lift rv">
+        <article class="pain rv">
           <span class="ic"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
           <h3>Web nepřivádí poptávky</h3>
           <p>Existuje, ale telefon nezvoní a&nbsp;formulář mlčí. A&nbsp;nikdo vám neřekne proč.</p>
         </article>
-        <article class="card pain lift rv">
+        <article class="pain rv">
           <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M3 3l18 18"/></svg></span>
           <h3>Za starý web se stydíte</h3>
           <p>Na mobilu se rozpadá, načítá se věčnost a&nbsp;zákazníkům ho radši neposíláte.</p>
         </article>
-        <article class="card pain lift rv">
+        <article class="pain rv">
           <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>
           <h3>Agentura chce statisíce a&nbsp;půl roku</h3>
           <p>Na velký projekt nemáte rozpočet ani čas. Potřebujete začít menším krokem.</p>
         </article>
       </div>
-      <div class="card bridge rv">
+      <div class="bridge rv">
         <div>
           <h3>Dobrá zpráva: nic z&nbsp;toho nemusíte dál snášet.</h3>
           <p>Řeknete mi, co vás trápí, a&nbsp;já navrhnu nejjednodušší řešení, které dává smysl. Někdy je to nový web, jindy malá aplikace místo Excelu – a&nbsp;někdy stačí opravit to, co už máte.</p>
@@ -304,7 +294,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         <p>Aplikace na míru nekopíruje cizí postupy. Převezme ten váš a&nbsp;odstraní z&nbsp;něj ruční práci.</p>
       </div>
       <div class="ba">
-        <div class="card ba-col before rv">
+        <div class="ba-col before rv">
           <span class="ba-label"><svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round"><use href="#i-x"/></svg>Dnes</span>
           <h3>Excel, diář a&nbsp;papírky</h3>
           <ul>
@@ -332,7 +322,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   </section>
 
   <!-- ================= ROI CALCULATOR ================= -->
-  <section class="sec" id="kalkulacka">
+  <section class="sec alt" id="kalkulacka">
     <div class="wrap">
       <div class="card roi rv">
         <div class="roi-in">
@@ -386,7 +376,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         <p>Hlavní specializací je vývoj aplikací na míru – webových i&nbsp;mobilních. Zajistím vám ale i&nbsp;tvorbu webových stránek nebo e-shopu a&nbsp;postarám se o&nbsp;servery, síť i&nbsp;počítače, na kterých všechno běží.</p>
       </div>
       <div class="svc-grid">
-        <article class="card svc svc-swap svc-main gb lift rv" data-svc="app">
+        <article class="svc svc-swap svc-main gb rv" data-svc="app">
           <div class="svc-top">
             <span class="svc-ic"><svg><use href="#i-app"/></svg></span>
             <span class="tagline">Hlavní specializace</span>
@@ -405,7 +395,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <p class="tech">Next.js · React · Node.js · TypeScript · MongoDB</p>
           <a href="#kontakt" class="link-cta" data-open="form" data-type="Aplikace na míru" data-cta="svc_app">Poptat aplikaci <span class="arr">→</span></a>
         </article>
-        <article class="card svc svc-swap svc-wide lift rv" data-svc="mob">
+        <article class="svc svc-swap svc-wide rv" data-svc="mob">
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-mobile"/></svg></span><button type="button" class="svc-peek" aria-label="Ukázka – vývoj mobilních aplikací">Ukázka <span aria-hidden="true">↖</span></button></div>
           <h3><a href="/mobilni-aplikace/">Vývoj mobilních aplikací</a></h3>
           <p class="price">cena <b class="gt">podle rozsahu</b><small>nacením po úvodním hovoru</small></p>
@@ -420,7 +410,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <p class="tech">React Native · iOS · Android</p>
           <a href="#kontakt" class="link-cta" data-open="form" data-type="Mobilní aplikace" data-cta="svc_mobile">Poptat mobilní aplikaci <span class="arr">→</span></a>
         </article>
-        <article class="card svc svc-swap svc-small lift rv" data-svc="web">
+        <article class="svc svc-swap svc-small rv" data-svc="web">
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-web"/></svg></span><button type="button" class="svc-peek" aria-label="Ukázka – tvorba firemního webu">Ukázka <span aria-hidden="true">↖</span></button></div>
           <h3><a href="/tvorba-webu/">Tvorba firemního webu</a></h3>
           <p class="price">od <b class="gt"><Fragment set:html={castka("web")} /></b></p>
@@ -434,7 +424,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <div class="svc-shot svc-shot-c"><img src="/assets/projects/SluzbaWeb.webp" alt="Ukázka webu Fitness URAL v Sokolově" loading="lazy" width="1000" height="1250" decoding="async"></div>
           <a href="#kontakt" class="link-cta" data-open="form" data-type="Web" data-cta="svc_web">Poptat web <span class="arr">→</span></a>
         </article>
-        <article class="card svc svc-swap svc-small lift rv" data-svc="shop">
+        <article class="svc svc-swap svc-small rv" data-svc="shop">
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-shop"/></svg></span><button type="button" class="svc-peek" aria-label="Ukázka – tvorba e-shopu">Ukázka <span aria-hidden="true">↖</span></button></div>
           <h3><a href="/tvorba-e-shopu/">Tvorba e-shopu na míru</a></h3>
           <p class="price">od <b class="gt"><Fragment set:html={castka("shop")} /></b></p>
@@ -447,7 +437,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           <div class="svc-shot"><img src="/assets/projects/SluzbaEshop.webp" alt="Ukázka e-shopu Bílé zlato s porcelánem Villeroy &amp; Boch" loading="lazy" width="1000" height="1250" decoding="async"></div>
           <a href="#kontakt" class="link-cta" data-open="form" data-type="E-shop" data-cta="svc_shop">Poptat e-shop <span class="arr">→</span></a>
         </article>
-        <article class="card svc svc-srv lift rv">
+        <article class="svc svc-srv rv">
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-srv"/></svg></span></div>
           <div class="srv-main">
             <h3><a href="/sprava-serveru/">Správa serverů a&nbsp;webů</a></h3>
@@ -462,7 +452,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
           </div>
           <a href="#kontakt" class="link-cta" data-open="form" data-type="Správa serveru" data-cta="svc_srv">Poptat správu <span class="arr">→</span></a>
         </article>
-        <article class="card svc svc-srv lift rv">
+        <article class="svc svc-srv rv">
           <div class="svc-top"><span class="svc-ic"><svg><use href="#i-net"/></svg></span></div>
           <div class="srv-main">
             <h3><a href="/sprava-it-a-siti/">Správa IT a&nbsp;sítí</a></h3>
@@ -483,7 +473,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   </section>
 
   <!-- ================= REFERENCES ================= -->
-  <section class="sec" id="reference">
+  <section class="sec alt" id="reference">
     <div class="wrap">
       <div class="head rv">
         <div><span class="kicker gt">Reference</span><h2>Reference – jak to vypadá v&nbsp;praxi</h2></div>
@@ -530,12 +520,12 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
   </section>
 
   <!-- ================= POSOUZENÍ ZDARMA: proces / tabulka, nebo web (volba ve formuláři, home.js „volba posouzení“) ================= -->
-  <section class="sec" id="kontrola">
+  <section class="sec alt" id="kontrola">
     <div class="wrap">
-      <div class="card lm rv">
+      <div class="lm rv">
         <div class="lm-copy">
           <span class="free">Zdarma · bez závazků</span>
-          <span class="kicker gt" style="display:block">Ještě se nechcete rozhodovat?</span>
+          <span class="kicker gt">Ještě se nechcete rozhodovat?</span>
           <h2>Posoudím vám zdarma web nebo tabulku</h2>
           <p class="lead">Pošlete mi odkaz na svůj web, nebo popište, jak dnes pracujete s&nbsp;tabulkami a&nbsp;e-maily. Do 2 pracovních dnů vám napíšu, co bych zlepšil a&nbsp;kolik by to zhruba stálo.</p>
           <ul class="lm-list">
@@ -614,7 +604,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
         <h2>Excel, krabice, agentura – nebo řešení na míru?</h2>
         <p>Každá cesta má své místo. Tady je poctivé srovnání, ať se rozhodnete správně.</p>
       </div>
-      <div class="card cmp-anchor rv">
+      <div class="cmp-anchor rv">
         <p><b>Aplikace na míru od <Fragment set:html={castka("app")} /> jednorázově.</b> Žádné měsíční licence za každého uživatele – zaplatíte jednou a&nbsp;aplikace je vaše. Platíte jen provoz a&nbsp;správu.</p>
         <a href="#kontakt" class="btn btn-grad" data-open="call" data-cta="compare_call"><svg><use href="#i-phone"/></svg>Probrat to na hovoru</a>
       </div>
@@ -667,23 +657,23 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
       </div>
       <p class="cmp-foot rv">Srovnání je zjednodušené. Když bude pro vás lepší hotová krabice, rád vám to řeknu.</p>
       <div class="guarantees">
-        <div class="card g rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Pevná cena předem</b><span>Co si odsouhlasíme, to platí.</span></div></div>
-        <div class="card g rv"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></span><div><b>Konzultace zdarma a&nbsp;nezávazně</b><span>Nic nepodepisujete.</span></div></div>
-        <div class="card g rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><b>Kód, data i&nbsp;doména patří vám</b><span>Nejste na mně závislí.</span></div></div>
-        <div class="card g rv"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div><b>Jednáte přímo se mnou</b><span>Kdo s&nbsp;vámi mluví, ten to i&nbsp;staví.</span></div></div>
+        <div class="g rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Pevná cena předem</b><span>Co si odsouhlasíme, to platí.</span></div></div>
+        <div class="g rv"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></span><div><b>Konzultace zdarma a&nbsp;nezávazně</b><span>Nic nepodepisujete.</span></div></div>
+        <div class="g rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><b>Kód, data i&nbsp;doména patří vám</b><span>Nejste na mně závislí.</span></div></div>
+        <div class="g rv"><span class="ic"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div><b>Jednáte přímo se mnou</b><span>Kdo s&nbsp;vámi mluví, ten to i&nbsp;staví.</span></div></div>
       </div>
     </div>
   </section>
 
   <!-- ================= FIT / HONEST LIMITS ================= -->
-  <section class="sec" id="pro-koho">
+  <section class="sec alt" id="pro-koho">
     <div class="wrap">
       <div class="head rv">
         <div><span class="kicker gt">Pro koho to je</span><h2>Neberu všechno. Řeknu to rovnou.</h2></div>
         <p>Raději vám hned řeknu, kdy vám pomůžu a&nbsp;kdy ne. Ušetříme si čas oba.</p>
       </div>
       <div class="fit">
-        <div class="card fit-col yes rv">
+        <div class="fit-col yes rv">
           <h3><span class="mk"><svg><use href="#i-check"/></svg></span>Dává to smysl, když…</h3>
           <ul>
             <li>máte opakující se proces, který dnes řešíte v&nbsp;tabulkách, e-mailech nebo na papíře,</li>
@@ -692,7 +682,7 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
             <li>chcete řešení vlastnit, ne si ho pronajímat.</li>
           </ul>
         </div>
-        <div class="card fit-col no rv">
+        <div class="fit-col no rv">
           <h3><span class="mk"><svg><use href="#i-x"/></svg></span>Radši vás pošlu jinam, když…</h3>
           <ul>
             <li>vám stačí hotová krabicová aplikace – poradím vám, kterou,</li>
@@ -708,30 +698,30 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     </div>
   </section>
 
-  <!-- ================= PROCESS ================= -->
-  <section class="sec" id="postup">
+  <!-- ================= JAK PRACUJI: tmavá zelená scéna, kroky na časové ose ================= -->
+  <section class="sec scene" id="postup">
     <div class="wrap">
       <div class="head rv">
         <div><span class="kicker gt">Jak pracuji</span><h2>Od 15minutového hovoru ke spuštění</h2></div>
         <p>Víte, co se kdy děje a&nbsp;kolik to bude stát – ještě než se do čehokoli pustíme.</p>
       </div>
       <ol class="steps">
-        <li class="card step lift rv">
+        <li class="step rv">
           <div class="step-top"><span class="num">1</span><span class="time">do 24 h · zdarma</span></div>
           <h3>15min hovor</h3>
           <p>Projdeme, co vás dnes zdržuje. Řeknu vám, jestli a&nbsp;jak to jde – po telefonu nebo videohovorem.</p>
         </li>
-        <li class="card step lift rv">
+        <li class="step rv">
           <div class="step-top"><span class="num">2</span><span class="time">cca 1 týden</span></div>
           <h3>Návrh a&nbsp;pevná cena</h3>
           <p>Sepíšu, co bude řešení umět, ukážu náhled obrazovek a&nbsp;pošlu pevnou cenu. Teprve pak se rozhodnete.</p>
         </li>
-        <li class="card step lift rv">
+        <li class="step rv">
           <div class="step-top"><span class="num">3</span><span class="time">typicky <Fragment set:html={termin("app")} /></span></div>
           <h3>Vývoj s&nbsp;průběžnými ukázkami</h3>
           <p>Průběžně vidíte pokrok a&nbsp;můžete říct, co upravit. Žádná černá skříňka.</p>
         </li>
-        <li class="card step lift rv">
+        <li class="step rv">
           <div class="step-top"><span class="num">4</span><span class="time">průběžně</span></div>
           <h3>Spuštění a&nbsp;péče</h3>
           <p>Převedu data z&nbsp;tabulek, zaškolím vás a&nbsp;postarám se o&nbsp;servery, zálohy i&nbsp;další rozvoj.</p>
@@ -740,45 +730,42 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     </div>
   </section>
 
-  <!-- ================= ABOUT: LETTER ================= -->
+  <!-- ================= O MNĚ: portrét se skleněným štítkem (podpis a odkazy), vedle text a životopis v linkách ================= -->
   <section class="sec" id="o-mne">
-    <div class="wrap">
-      <div class="about">
-        <article class="card letter rv">
-          <div class="letter-main">
+    <div class="wrap about">
+      <figure class="portrait rv">
+        <img src="/assets/jan-portret-640.webp" srcset="/assets/jan-portret-640.webp 640w, /assets/jan-portret-1080.webp 1080w" sizes="(max-width: 900px) min(560px, calc(100vw - 32px)), (min-width: 1420px) 565px, 40vw" width="1080" height="1350" alt="Jan Šporek" loading="lazy" decoding="async">
+        <figcaption class="portrait-cap">
+          <div class="sign-name"><b>Jan Šporek</b><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 12c30-8 60-10 90-6s50 3 76-4"/></svg><small>WebTitan · Karlovy Vary · Sokolov · Plzeň</small></div>
+          <div class="socials">
+            <a class="icon-btn" href={`mailto:${EMAIL}`} aria-label="E-mail"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.3V17h16V7.3l-8 5.6-8-5.6zM5.4 7l6.6 4.6L18.6 7H5.4z"/></svg></a>
+            <a class="icon-btn" href={LINKEDIN} target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><use href="#i-in"/></svg></a>
+            <a class="icon-btn" href={GITHUB} target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+          </div>
+        </figcaption>
+      </figure>
+      <article class="letter rv">
           <span class="kicker gt">Kdo to pro vás postaví</span>
           <h2>Dobrý den, jsem Jan.</h2>
-          <p>Weby a&nbsp;aplikace stavím od roku 2006. Začínal jsem kódováním šablon, prošel jsem správou firemních sítí a&nbsp;serverů a&nbsp;dnes navrhuji a&nbsp;programuji aplikace, weby a&nbsp;e-shopy na míru – od prvního návrhu až po server, na kterém běží.</p>
+          <p>Weby a&nbsp;aplikace stavím od roku 2006. Začínal jsem kódováním šablon, prošel jsem správou firemních sítí a&nbsp;serverů a&nbsp;dnes navrhuji a&nbsp;programuji aplikace, weby a&nbsp;<span class="nw">e-shopy</span> na míru – od prvního návrhu až po server, na kterém běží.</p>
           <p>Sídlím v&nbsp;Horním Slavkově u&nbsp;Sokolova a&nbsp;západní Čechy znám i&nbsp;pracovně – šest let jsem dělal IT v&nbsp;sokolovské firmě a&nbsp;pět let v&nbsp;Plzni. <strong>S&nbsp;firmami z&nbsp;Karlovarského a&nbsp;Plzeňského kraje se rád potkám osobně</strong> – v&nbsp;Karlových Varech, Sokolově, Chebu i&nbsp;v&nbsp;Plzni. Klienty odjinud obsloužím na dálku.</p>
           <p>Jako programátor na volné noze pracuji sám, a&nbsp;to je pro vás výhoda: <strong>nikdo si vás nepřehazuje</strong> mezi obchodníkem, projektovým manažerem a&nbsp;programátorem. Člověk, se kterým mluvíte, je ten, kdo to postaví.</p>
           <p>Nemám rád, když klient nerozumí tomu, za co platí. Proto vám všechno vysvětlím lidsky, <strong>cenu řeknu předem</strong> a&nbsp;to, co postavím, bude celé vaše.</p>
-          </div>
-          <div class="letter-side">
           <div class="facts">
             <div class="fact"><b>Od roku 2023</b><span>Full-stack vývoj a&nbsp;správa serverů</span></div>
             <div class="fact"><b>2017–2023</b><span>IT specialista, programátor a&nbsp;správce sítí (VUJO s.r.o., Sokolov)</span></div>
             <div class="fact"><b>2010–2015</b><span>IT a&nbsp;webové aplikace (DISTRACT s.r.o., Plzeň)</span></div>
             <div class="fact"><b>2006–2010</b><span>Webmaster a&nbsp;kódování webů (Humdrum s.r.o.)</span></div>
           </div>
-          <div class="sign">
-            <div class="name"><b>Jan Šporek</b><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 12c30-8 60-10 90-6s50 3 76-4"/></svg><small>WebTitan · Karlovy Vary · Sokolov · Plzeň</small></div>
-            <div class="socials">
-              <a class="icon-btn" href={`mailto:${EMAIL}`} aria-label="E-mail"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.3V17h16V7.3l-8 5.6-8-5.6zM5.4 7l6.6 4.6L18.6 7H5.4z"/></svg></a>
-              <a class="icon-btn" href={LINKEDIN} target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><use href="#i-in"/></svg></a>
-              <a class="icon-btn" href={GITHUB} target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
-            </div>
-          </div>
-          </div>
-        </article>
-      </div>
+      </article>
     </div>
   </section>
 
   <!-- ================= FAQ ================= -->
-  <section class="sec" id="faq">
+  <section class="sec alt" id="faq">
     <div class="wrap">
       <div class="faq">
-        <div class="card faq-side rv">
+        <div class="faq-side rv">
           <span class="kicker gt">Časté otázky</span>
           <h2>Co vás může zajímat</h2>
           <p>Nenašli jste odpověď? Zeptejte se mě rovnou – na hovoru nebo e-mailem.</p>
@@ -790,39 +777,21 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
     </div>
   </section>
 
-  <!-- ================= CONTACT (call booking + inquiry) ================= -->
-  <section class="sec" id="kontakt">
+  <!-- ================= KONTAKT: tmavá scéna s fotkou – nadpis s telefonem, skleněný formulář (rezervace hovoru
+       a poptávka), pod nadpisem co bude dál. Na úzké obrazovce pořadí nadpis → formulář → co bude dál. ================= -->
+  <section class="sec scene" id="kontakt">
+    <div class="contact-bg" aria-hidden="true"><picture><source media="(max-width: 640px)" srcset="/assets/uvod/svah-mobil-900.webp" width="900" height="1600"><img src="/assets/uvod/svah-1920.webp" alt="" width="1920" height="1282" loading="lazy" decoding="async"></picture></div>
     <div class="wrap">
       <div class="contact">
-        <aside class="card contact-info rv" aria-label="Co bude po odeslání">
-          <div>
-            <span class="kicker gt">Kontakt</span>
-            <h2>Pojďme to nezávazně probrat</h2>
-          </div>
+        <div class="contact-head rv">
+          <span class="kicker gt">Kontakt</span>
+          <h2>Pojďme to <em>nezávazně</em> probrat</h2>
           <p class="lead">Vyberte si, co je vám příjemnější: krátký hovor, nebo pár vět v&nbsp;poptávce. Ozvu se do 24 hodin (v&nbsp;pracovní dny).</p>
           {VOLNA_KAPACITA && <p><span class="cap-badge">{VOLNA_KAPACITA}</span></p>}
-          <div class="me-row">
-            <span class="avatar" role="img" aria-label="Jan Šporek"></span>
-            <div><b>Napíšete přímo mně</b><span>Jan Šporek · odpovídám osobně do 24 hodin (v&nbsp;pracovní dny)</span></div>
-          </div>
-          <div>
-            <p class="mini-h">Co bude dál</p>
-            <ol class="next">
-              <li><span class="n">1</span><div><b>Potvrdím termín nebo se ozvu</b><span>Do 24 hodin, e-mailem nebo telefonem.</span></div></li>
-              <li><span class="n">2</span><div><b>Krátký hovor zdarma</b><span>Probereme, co potřebujete a&nbsp;jak to vyřešit.</span></div></li>
-              <li><span class="n">3</span><div><b>Návrh s&nbsp;pevnou cenou</b><span>Pošlu rozsah, termín a&nbsp;cenu. Rozhodnete se v&nbsp;klidu.</span></div></li>
-            </ol>
-          </div>
-          <ul class="sure">
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Pevná cena předem</li>
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Konzultace zdarma a&nbsp;nezávazně</li>
-            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Kód, data i&nbsp;doména patří vám</li>
-          </ul>
-          <p class="clients-mini"><b>Realizace pro:</b> Fitness Ural, GP Rooms, Hostel Loket, Skripta Prokop, GP Tents a&nbsp;další – část z&nbsp;nich vznikla pro <a href={ZADAVATELE.vujo.url} target="_blank" rel="noopener">{ZADAVATELE.vujo.nazev}</a></p>
           <p class="direct">Radši rovnou zavolat? <a href={`tel:${PHONE}`} data-cta="contact_tel" set:html={PHONE_SHORT}></a><br>Nebo pište na <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-        </aside>
+        </div>
 
-        <div class="card form-card gb rv" id="contact-card">
+        <div class="form-card rv" id="contact-card">
           <div class="qf-who">
             <span class="avatar sm" aria-hidden="true"></span>
             <p><b>Napíšete přímo mně</b> – odpovídám osobně do 24&nbsp;hodin.</p>
@@ -1086,6 +1055,27 @@ const tag = (html: string) => html.replaceAll("&nbsp;", " ");
             </div>
           </div>
         </div>
+
+        <aside class="contact-info rv" aria-label="Co bude po odeslání">
+          <div class="me-row">
+            <span class="avatar" role="img" aria-label="Jan Šporek"></span>
+            <div><b>Napíšete přímo mně</b><span>Jan Šporek · odpovídám osobně do 24 hodin (v&nbsp;pracovní dny)</span></div>
+          </div>
+          <div>
+            <p class="mini-h">Co bude dál</p>
+            <ol class="next">
+              <li><span class="n">1</span><div><b>Potvrdím termín nebo se ozvu</b><span>Do 24 hodin, e-mailem nebo telefonem.</span></div></li>
+              <li><span class="n">2</span><div><b>Krátký hovor zdarma</b><span>Probereme, co potřebujete a&nbsp;jak to vyřešit.</span></div></li>
+              <li><span class="n">3</span><div><b>Návrh s&nbsp;pevnou cenou</b><span>Pošlu rozsah, termín a&nbsp;cenu. Rozhodnete se v&nbsp;klidu.</span></div></li>
+            </ol>
+          </div>
+          <ul class="sure">
+            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Pevná cena předem</li>
+            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Konzultace zdarma a&nbsp;nezávazně</li>
+            <li><span class="tick"><svg><use href="#i-check"/></svg></span>Kód, data i&nbsp;doména patří vám</li>
+          </ul>
+          <p class="clients-mini"><b>Realizace pro:</b> Fitness Ural, GP Rooms, Hostel Loket, Skripta Prokop, GP Tents a&nbsp;další – část z&nbsp;nich vznikla pro <a href={ZADAVATELE.vujo.url} target="_blank" rel="noopener">{ZADAVATELE.vujo.nazev}</a></p>
+        </aside>
       </div>
     </div>
   </section>

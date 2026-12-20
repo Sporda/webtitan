@@ -31,7 +31,7 @@ na jednom místě. Běží na hostingu v panelu (panel.webtitan.cz, nginx + PHP 
 | Menu, patička, kontaktní sekce podstránek, mobilní lišta (`variant="home"` na úvodní stránce), okno při odchodu na podstránkách | `web/src/components/Nav.astro`, `Footer.astro`, `LeadSection.astro`, `MobileBar.astro`, `ExitDialog.astro` |
 | Opakující se kousky stránek: dvojice tlačítek hovor / poptávka, drobečková navigace, shrnutí a řádek s kontakty v úvodu služby, otázky, karta „+ N dalších“ (počet ze seznamu jmen), části formulářů (pole proti spamu, souhlas, „Odeslání se nepovedlo“) | `web/src/components/CtaPair.astro`, `Crumbs.astro`, `ServiceSum.astro`, `HeroMicro.astro`, `FaqItems.astro`, `OthersCard.astro`, `Honeypot.astro`, `Consent.astro`, `FormFail.astro` |
 | Obsah stránek | `web/src/pages/` (`index.astro` = úvodní stránka, `<služba>/index.astro`, `clanky/`) |
-| Styly (vkládají se do stránky, při buildu bez komentářů a mezer – `src/lib/minify.ts`) | `web/src/styles/` – `base.css` společný základ úvodu a podstránek, `home.css` úvod, `sub.css` podstránky a články, `article.css` doplněk článků, `simple.css` ochrana údajů a 404 |
+| Styly (vkládají se do stránky, při buildu bez komentářů a mezer – `src/lib/minify.ts`) | `web/src/styles/` – `base.css` společný základ všech stránek (vzhled „Sklo“), `home.css` úvodní stránka po Reference, `home-2.css` od Aktualit po kontakt a okno při odchodu, `sub.css` podstránky a články, `article.css` doplněk článků, `simple.css` ochrana údajů a 404 |
 | Hlavní skript úvodní stránky (rezervace, poptávka, kalkulačka; vkládá se zmenšený) | `web/src/scripts/home.js` – společné funkce formulářů bere z `lead.js` (`window.wtLead`), záložky ze skriptu přehlídky (`window.wtTabs`) |
 | Soubory, které se jen kopírují (obrázky, `lead.js`, `consent.js`, `analytics.js`, `motion.*`, písma, PHP, robots) | `web/public/` – v `<head>` je odkazuje `asset("/assets/…")` s otiskem obsahu (`?v=…`), takže se po změně souboru prohlížečům stáhne nová verze sama |
 
@@ -108,14 +108,26 @@ ceny a odtud jdou do úvodu, karet služeb, shrnutí a postupu na stránce služ
 
 ### Úvod stránek
 
-- Všechny stránky kromě ochrany údajů a 404 začínají stejnou tmavou scénou (`:is(.hero, .sp-hero, .scene)` v `base.css`:
-  rovná tmavá plocha bez barevných skvrn a tečkované mřížky, světlé barvy `--ink`, oranžová `--hot`). Nadpis má jednu
-  barvu (`span.gt` v `h1` je jen kvůli zalomení), tlačítka bez oranžové záře – prvky, podle kterých se pozná šablona.
+- Vzhled „Sklo“ (prosinec 2026, návrh `materialy/navrhy-designu/design-15-sklo.html`; inspirace SVJ Patro, Lyžák,
+  Penzion, Markop Okna, LK Concept a Fitness URAL): barvy WebTitan (papír `--bg`, písek `--sand`, zelená `--navy`,
+  tmavá `--deep`, jedna oranžová), tmavé scény s fotkou a sklem (`.glass` – rozmazání a světlá hrana přechodem),
+  světlé sekce střídají papír a písek (`.sec.alt`) a dělí je tenké linky, nadpisy Manrope 500 s těsným prostrkáním,
+  popisky verzálkami s čárkou (`.kicker`). Hlavička jsou tři plovoucí skleněné pilulky (značka, menu, telefon
+  s tlačítkem; pod 1180 px menu za tlačítkem, skript v `Nav.astro`), patička tmavá. Tokeny, sklo, tlačítka, hlavička,
+  patička a mobilní lišta jsou v `base.css` pro všechny stránky včetně ochrany údajů a 404. Kulatá značka v hlavičce
+  a patičce je `assets/logo-mark-96.webp` (z `materialy/branding/webtitan-ikona-720-svetla.png`), portrét v sekci
+  O mně `assets/jan-portret-1080.webp` a `-640.webp` (výřez 4:5 z `materialy/fotky/jan-sporek-na-sirku-2100x1400.jpg`).
+- Všechny stránky kromě ochrany údajů a 404 začínají tmavou scénou (`:is(.hero, .sp-hero, .scene)` v `base.css`:
+  světlé barvy `--ink`, oranžová `--hot`, `--edge` = barva hrany; odsazení od okraje je `--gutter`). Nadpis smí mít
+  jedno barevné slovo (`<em>`, barva `--hot`) a hlavní tlačítko (`.btn-grad`) je oranžový přechod s jemnou září –
+  obojí schválené s návrhem „Sklo“.
 - Hlavní stránka: poslední projekty, které se samy střídají (`data/uvod.ts`, `scripts/hero.js`). Úvod je přesně jedna
-  obrazovka (`height: 100svh`, nejvýš 1200 px; na telefonu se protáhne, aby ze snímku zůstalo aspoň 280 px): nahoře
-  nadpis a nabídka s tlačítky „Domluvit 15min hovor“ a „Proklikat živá dema“, pod tím snímek projektu přes celou šířku,
-  dole zprůhledněný, v jeho spodní části popis s odkazem a lišta s průběhem a tlačítkem zastavit (na telefonu pod
-  snímkem), po stranách snímku šipky předchozí / další (`.hs-arr`, jen s JavaScriptem). Pozadí úvodu (`.hs-bg`) je fotka, nebo tmavá plocha jemně tónovaná barvou snímku (`ton`), a mění se s ním.
+  obrazovka (`min(100svh, 1200px)`; na telefonu se protáhne, aby ze snímku zůstalo aspoň 280 px). Od 961 px je
+  rozdělený: vlevo jméno s fotkou, nadpis s barevným slovem, nabídka s tlačítky „Domluvit 15min hovor“ a „Proklikat
+  živá dema“ a dole tři skleněné dlaždice s čísly (`.hero-facts`: 20+, 23, 24 h); vpravo skleněné okno se snímkem
+  projektu (`.hs-win`, šipky předchozí / další `.hs-arr` jen s JavaScriptem, popis s odkazem) a pod ním skleněná
+  kapsle s tlačítkem zastavit a záložkami s průběhem (`.hs-ctrl`). Pod 961 px je všechno pod sebou (dlaždice až pod
+  kapslí, aby byl snímek vidět na první obrazovce). Pozadí úvodu (`.hs-bg`) je fotka, nebo tmavá plocha jemně tónovaná barvou snímku (`ton`), a mění se s ním.
   První snímek je penzion demo a musí zůstat první – jeho obrázky se přednačítají. Snímky dalších projektů
   v `web/public/assets/ukazky/` (jako přehlídka dem; `web-markop-okna` = markopokna.cz 1440×900 při 2×).
   Obrázky v `web/public/assets/uvod/`: `penzion-2400/1600/1200.webp` (demo 1440×900 při 2× s `?theme=dark`, bez lišty
@@ -132,7 +144,7 @@ ceny a odtud jdou do úvodu, karet služeb, shrnutí a postupu na stránce služ
 ### Animace
 
 - Jen `opacity` / `transform` (bez přepočtu rozvržení), s `prefers-reduced-motion: reduce` se nic nehýbe a nic není schované.
-- Úvod (hlavní stránka `.hero-title > *`, `.hero-act` a popis `.hs-deck` – rám se snímky stojí, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
+- Úvod (hlavní stránka text vlevo, popisy `.hs-caps`, kapsle `.hs-ctrl` a dlaždice `.hero-facts` – okno se snímky stojí, podstránky `.sp-hero` – úvod, shrnutí, přehlídka) je vidět od prvního vykreslení a jen se
   jemně usadí – nikdy ho neschovávat průhledností (zdrželo by to LCP). Přepnutí dema v přehlídce snímek jen prolne
   (Web Animations v `reel.js`). Snímek penzionu v úvodu hlavní stránky se načítá hned (`fetchpriority=high`, preload
   zvlášť pro počítač a telefon v `index.astro`).
@@ -150,13 +162,13 @@ ceny a odtud jdou do úvodu, karet služeb, shrnutí a postupu na stránce služ
   `assets/motion.css` a `motion.js` na všech stránkách.
 - Objevení při posouvání: hlavní stránka třída `.rv` (skrývá se jen s `html.js`), podstránky a články ji `lead.js`
   dává jen kartám pod prvním zobrazením; text článků se nehýbe. Sourozenci postupně (`--d`, nejvýš 280 ms).
-- Čísla 20+ a 23 v pruhu pod úvodem naběhnou, otázky se rozbalují plynule (`::details-content`, kde to prohlížeč umí),
+- Otázky se rozbalují plynule (`::details-content`, kde to prohlížeč umí),
   fajfka po odeslání se dokreslí, mezi stránkami krátké prolnutí (`@view-transition` v `motion.css`, hlavička zůstává na místě).
 - Lišta s tlačítkem na mobilu na podstránkách vyjede až pod úvodem (`.mbar.on`).
 
 ### Telefon a písma
 
-- Telefon 723 793 510 je v hlavičce (na úzkých podstránkách jen v liště dole), v úvodu stránek, v liště na mobilu, u formuláře,
+- Telefon 723 793 510 je v hlavičce (pod 760 px jen ikona), v úvodu stránek, v liště na mobilu, u formuláře,
   v patičce, v JSON-LD (`telephone`) a v podpisu potvrzovacího e-mailu. Kliknutí se měří jako `cta_click` s `*_tel`.
 - Nadpisy i text jsou v Manrope (`--display` a `--sans`), široký Unbounded zůstal jen pro logo WebTitan (`--brand-font`).
   Hlavní stránka proto přednačítá Manrope včetně češtiny a z Unbounded jen základní latinku.

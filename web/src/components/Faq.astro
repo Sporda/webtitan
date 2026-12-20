@@ -1,11 +1,12 @@
 ---
 // Časté otázky na podstránkách služeb (#otazky). Stejné položky jdou i do strukturovaných dat (lib/ld.ts faqLd).
+// Rozdělení 4/8 (.split): nadpis vlevo zůstává při posouvání na místě, otázky vpravo oddělené linkami.
 import FaqItems from "./FaqItems.astro";
 interface Props { heading: string; items: { q: string; a: string }[] }
 const { heading, items } = Astro.props;
 ---
 <section class="sec" id="otazky">
-  <div class="wrap">
+  <div class="wrap split">
     <div class="head"><div><span class="kicker">Časté otázky</span><h2 set:html={heading}></h2></div><p>Nenašli jste odpověď? Zeptejte se mě rovnou – na hovoru nebo e-mailem.</p></div>
     <div class="faq-list"><FaqItems items={items} /></div>
   </div>

@@ -54,7 +54,7 @@ const dalsi = AKTUALITY.filter((x) => x.slug !== a.slug).slice(0, 3);
         </dl>
         <slot />
         {a.odkaz && <p class="news-link"><a class="btn btn-line" href={a.odkaz.url} target="_blank" rel="noopener" data-cta={`news_out_${a.slug}`}>{a.odkaz.text} <span class="arr" aria-hidden="true">↗</span></a></p>}
-        <div class="post-cta">
+        <div class="post-cta scene">
           <b>Chcete totéž pro svůj web nebo firmu?</b>
           <p><Fragment set:html={s.kratce} /> <a href={s.url}><Fragment set:html={s.nazev} /> – <Fragment set:html={s.cena} /></a></p>
           <CtaPair track="news_inline" />

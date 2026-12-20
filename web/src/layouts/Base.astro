@@ -32,9 +32,9 @@ const ogDescription = og.description ?? description;
 // a zalomení – jeden zdroj pro obě varianty.
 const fonts = publicFile("/assets/fonts/fonts.css").toString().replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n/g, "");
 const motionCss = asset("/assets/motion.css");
-// Společný základ úvodní stránky a podstránek (styles/base.css) jde před jejich vlastní styly; ochrana údajů a 404
-// mají jednodušší simple.css.
-const pageCss = minCss(kind === "simple" ? css : baseCss + css);
+// Společný základ všech stránek (styles/base.css: barvy, sklo, tlačítka, hlavička, patička) jde před jejich vlastní
+// styly (home.css, sub.css, simple.css).
+const pageCss = minCss(baseCss + css);
 ---
 <html lang="cs">
 <head>
@@ -45,7 +45,7 @@ const pageCss = minCss(kind === "simple" ? css : baseCss + css);
 <meta name="description" content={description}>
 {robots && <meta name="robots" content={robots}>}
 {url && <link rel="canonical" href={url}>}
-<meta name="theme-color" content="#ece3d4">
+<meta name="theme-color" content="#0b1512">
 {/* motion.css se připojuje až za styly stránky (přebíjí je), tady se jen začne stahovat hned, ne až za vloženým CSS */}
 <link rel="preload" href={motionCss} as="style">
 {url && (

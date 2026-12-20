@@ -29,19 +29,7 @@
   }
   // kliknutí na výzvy (data-cta) měří lead.js na všech stránkách
 
-  // ---------- mobile menu ----------
-  const menu = $("#menu");
-  const links = $("#links");
-  menu.addEventListener("click", () => {
-    const open = links.classList.toggle("open");
-    menu.setAttribute("aria-expanded", String(open));
-    menu.textContent = open ? "✕" : "☰";
-  });
-  $$("a", links).forEach(a => a.addEventListener("click", () => {
-    links.classList.remove("open");
-    menu.setAttribute("aria-expanded", "false");
-    menu.textContent = "☰";
-  }));
+  // mobilní menu ovládá skript v components/Nav.astro (stejně na všech stránkách)
 
   // ---------- reveal on scroll ----------
   // Sourozenci v mřížce (karty služeb, kroky, reference…) naskakují kousek po sobě, nejvýš ~0,3 s.
@@ -54,31 +42,6 @@
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: .08 });
   $$(".rv").forEach(el => io.observe(el));
-
-  // ---------- čísla v úvodu (20+, 23) krátce naběhnou, když jsou vidět ----------
-  if (!reduce) {
-    const nums = $$(".stat-top b").map(b => ({ b, m: b.textContent.match(/^(\d+)(\+?)$/) })).filter(x => x.m && +x.m[1] >= 5);
-    // hned na nulu (bez JS a pro vyhledávače zůstává v HTML skutečné číslo)
-    nums.forEach(({ b, m }) => { b.setAttribute("aria-label", m[0]); b.textContent = "0" + m[2]; });
-    const run = ({ b, m }) => {
-      const end = +m[1];
-      const t0 = performance.now();
-      const step = now => {
-        const p = Math.min(1, (now - t0) / 900);
-        b.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + m[2];
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    const nio = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        nio.unobserve(e.target);
-        run(nums.find(x => x.b === e.target));
-      });
-    }, { threshold: .6 });
-    nums.forEach(x => nio.observe(x.b));
-  }
 
   // ---------- mobile sticky CTA ----------
   const ui = { dlgOpen: false, updateBar() {} };

@@ -1,7 +1,8 @@
 ---
 // Článek: tmavé záhlaví jako úvod ostatních stránek (drobečková navigace, kategorie, nadpis, perex, autor, datum,
-// doba čtení), pod ním text článku na světlém podkladu (slot),
-// výzva na konci, medailonek autora, „Mohlo by vás zajímat“ a kontaktní sekce. Údaje článku jsou v data/clanky.ts.
+// doba čtení), pod ním text článku na světlé kartě, která na záhlaví zespodu najede (slot),
+// výzva na konci (malá tmavá scéna), medailonek autora, „Mohlo by vás zajímat“ a kontaktní sekce. Údaje článku jsou
+// v data/clanky.ts, sazba v styles/article.css.
 import Sub from "./Sub.astro";
 import Related from "../components/Related.astro";
 import Crumbs from "../components/Crumbs.astro";
@@ -48,7 +49,7 @@ const jsonLd = graph(
     <div class="wrap narrow">
       <article class="card post">
         <slot />
-        <div class="post-cta">
+        <div class="post-cta scene">
           <b set:html={a.cta.nadpis}></b>
           <p set:html={a.cta.text}></p>
           <CtaPair track="post_inline" />
